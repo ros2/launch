@@ -248,20 +248,20 @@ class LaunchService:
             if event_handler.matches(event):
                 self.__logger.debug(
                     "processing event: '{}' ✓ '{}'".format(event, event_handler))
-                self.__context._push_locals()
-                entities = event_handler.handle(event, self.__context)
-                entities_iterable = \
-                    entities if isinstance(entities, collections.abc.Iterable) else (entities,)
-                for entity in [e for e in entities_iterable if e is not None]:
-                    from .utilities import is_a_subclass
-                    if not is_a_subclass(entity, LaunchDescriptionEntity):
-                        raise RuntimeError(
-                            "expected a LaunchDescriptionEntity from event_handler, got '{}'"
-                            .format(entity)
-                        )
-                    self._entity_future_pairs.extend(
-                        visit_all_entities_and_collect_futures(entity, self.__context))
-                self.__context._pop_locals()
+                with self.__context._event_handler_scope(event_handler):
+                    entities = event_handler.handle(event, self.__context)
+                    entities_iterable = \
+                        entities if isinstance(entities, collections.abc.Iterable) \
+                        else (entities,)
+                    for entity in [e for e in entities_iterable if e is not None]:
+                        from .utilities import is_a_subclass
+                        if not is_a_subclass(entity, LaunchDescriptionEntity):
+                            raise RuntimeError(
+                                "expected a LaunchDescriptionEntity from event_handler, got '{}'"
+                                .format(entity)
+                            )
+                        self._entity_future_pairs.extend(
+                            visit_all_entities_and_collect_futures(entity, self.__context))
             else:
                 pass
                 # Keep this commented for now, since it's very chatty.

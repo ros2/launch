@@ -16,14 +16,17 @@
 
 import asyncio
 import collections
+import contextlib
 import os
 from typing import Any
 from typing import Deque
 from typing import Dict
 from typing import Iterable
+from typing import Iterator
 from typing import List  # noqa: F401
 from typing import Mapping
 from typing import MutableMapping
+from typing import NamedTuple
 from typing import NoReturn
 from typing import Optional
 from typing import Text
@@ -34,6 +37,14 @@ import launch.logging
 from .event import Event
 from .event_handler import BaseEventHandler
 from .substitution import Substitution
+
+
+class EventHandlerScope(NamedTuple):
+    """Copies of the scoped state of a context, taken when an event handler was registered."""
+
+    context_locals: Dict[Text, Any]
+    launch_configurations: Dict[Text, Any]
+    environment: Dict[Text, Text]
 
 
 class LaunchContext:
@@ -57,6 +68,8 @@ class LaunchContext:
 
         self._event_queue: asyncio.Queue[Event] = asyncio.Queue()
         self._event_handlers: Deque[BaseEventHandler] = collections.deque()
+        # Scopes captured for event handlers that asked for one, keyed by handler.
+        self._event_handler_scopes: Dict[BaseEventHandler, EventHandlerScope] = {}
         self._completion_futures: List[asyncio.Future[Any]] = []
 
         self.__globals: Dict[Text, Any] = {}
@@ -233,6 +246,49 @@ class LaunchContext:
     def unregister_event_handler(self, event_handler: BaseEventHandler) -> None:
         """Unregister an event handler."""
         self._event_handlers.remove(event_handler)
+        self._event_handler_scopes.pop(event_handler, None)
+
+    def _capture_event_handler_scope(self, event_handler: BaseEventHandler) -> None:
+        """
+        Remember the current locals, launch configurations and environment for a handler.
+
+        The launch service restores them while the handler handles an event, so that the
+        entities it returns are visited in the scope the handler was registered in.
+        """
+        self._event_handler_scopes[event_handler] = EventHandlerScope(
+            context_locals=dict(self.__locals),
+            launch_configurations=self.__launch_configurations.copy(),
+            environment=dict(os.environ),
+        )
+
+    @contextlib.contextmanager
+    def _event_handler_scope(self, event_handler: BaseEventHandler) -> Iterator[None]:
+        """
+        Enter the scope captured for the given handler, if any, and leave it afterwards.
+
+        Locals are always pushed, so that the 'event' local set by the handler does not leak.
+        Changes made inside a captured scope do not persist.
+        """
+        scope = self._event_handler_scopes.get(event_handler)
+        self._push_locals()
+        if scope is None:
+            try:
+                yield
+            finally:
+                self._pop_locals()
+            return
+        self.extend_locals(scope.context_locals)
+        self._push_launch_configurations()
+        self.__launch_configurations.clear()
+        self.__launch_configurations.update(scope.launch_configurations)
+        self._push_environment()
+        self._replace_environment(scope.environment)
+        try:
+            yield
+        finally:
+            self._pop_environment()
+            self._pop_launch_configurations()
+            self._pop_locals()
 
     def emit_event_sync(self, event: Event) -> None:
         """Emit an event synchronously."""
