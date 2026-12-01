@@ -223,7 +223,12 @@ class LaunchService:
                 else:
                     self.__logger.warning('{} again, ignoring...'.format(base_msg))
 
-            with AsyncSafeSignalManager(this_loop) as manager:
+            with contextlib.ExitStack() as stack:
+                if signal.getsignal(signal.SIGINT) is signal.default_int_handler:
+                    # Let the wakeup fd deliver SIGINT without interrupting asyncio.
+                    previous_handler = signal.signal(signal.SIGINT, lambda signum, frame: None)
+                    stack.callback(signal.signal, signal.SIGINT, previous_handler)
+                manager = stack.enter_context(AsyncSafeSignalManager(this_loop))
                 # Setup signal handlers
                 manager.handle(signal.SIGINT, _on_signal)
                 manager.handle(signal.SIGTERM, _on_signal)
@@ -382,8 +387,8 @@ class LaunchService:
         This should only ever be run from the main thread and not concurrently with
         asynchronous runs (see `run_async()` documentation).
 
-        Note that KeyboardInterrupt is caught and ignored, as signals are handled separately.
-        After the run ends, this behavior is undone.
+        The default SIGINT handler is temporarily replaced so launch can handle SIGINT
+        asynchronously. KeyboardInterrupt from other sources is caught and ignored.
 
         :param: shutdown_when_idle if True (default), the service will shutdown when idle
         :return: the return code (non-zero if there are any errors)
