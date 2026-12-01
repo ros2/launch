@@ -15,13 +15,18 @@
 """Tests for the LaunchService class."""
 
 import queue
+import signal
 import threading
 
 from launch import LaunchDescription
 from launch import LaunchService
+from launch.actions import OpaqueFunction
+from launch.actions import RegisterEventHandler
+from launch.event_handlers import OnShutdown
 from launch.events import ExecutionComplete
 
 import osrf_pycommon
+import pytest
 
 
 def test_launch_service_constructors():
@@ -40,6 +45,48 @@ def test_launch_service_constructors():
     assert ls._logger_name == 'custom_logger'
     LaunchService(debug=True)
     LaunchService(debug=False)
+
+
+@pytest.mark.parametrize('run_async', [False, True])
+@pytest.mark.parametrize('custom_handler', [False, True])
+@pytest.mark.timeout(10)
+def test_launch_service_sigint_during_startup(run_async, custom_handler):
+    """SIGINT during startup should queue shutdown without interrupting the action."""
+    callbacks = []
+
+    def on_signal(signum, frame):
+        callbacks.append('custom handler')
+
+    def raise_sigint(context):
+        try:
+            signal.raise_signal(signal.SIGINT)
+        except KeyboardInterrupt:
+            callbacks.append('interrupted')
+        callbacks.append('startup action finished')
+
+    def on_shutdown(event, context):
+        assert event.due_to_sigint
+        callbacks.append('shutdown')
+
+    handler = on_signal if custom_handler else signal.default_int_handler
+    original_handler = signal.signal(signal.SIGINT, handler)
+    try:
+        ls = LaunchService()
+        ls.include_launch_description(LaunchDescription([
+            RegisterEventHandler(OnShutdown(on_shutdown=on_shutdown)),
+            OpaqueFunction(function=raise_sigint),
+        ]))
+        if run_async:
+            loop = osrf_pycommon.process_utils.get_loop()
+            assert loop.run_until_complete(ls.run_async(shutdown_when_idle=False)) == 0
+        else:
+            assert ls.run(shutdown_when_idle=False) == 0
+        assert signal.getsignal(signal.SIGINT) is handler
+    finally:
+        signal.signal(signal.SIGINT, original_handler)
+
+    expected = ['custom handler'] if custom_handler else []
+    assert callbacks == expected + ['startup action finished', 'shutdown']
 
 
 def test_launch_service_emit_event():
