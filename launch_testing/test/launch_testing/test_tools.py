@@ -120,6 +120,13 @@ def test_expect_output():
         text=output_text, strict=True
     )
     assert expect_output(
+        expected_lines=re.compile(r'^\[listener\].*$'), text=output_text
+    )
+    assert not expect_output(
+        expected_lines=re.compile(r'^\[listener\].*$'),
+        text=output_text, strict=True
+    )
+    assert expect_output(
         expected_lines=[
             re.compile(r'^\[talker\].*$', re.M),
             re.compile(r'^\[listener\].*$', re.M)
