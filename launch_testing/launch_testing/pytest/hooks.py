@@ -206,7 +206,7 @@ def pytest_ignore_collect(collection_path=None, path=None, config=None):
     # Pytest < 8 signature: (path, config)
     p = collection_path or path
     if p is None:
-        return False
+        return None
 
     path_obj = pathlib.Path(p)
 
@@ -218,7 +218,7 @@ def pytest_ignore_collect(collection_path=None, path=None, config=None):
     if path_obj.name == 'handlers.py' and path_obj.parent.name == 'logging':
         return True
 
-    return False
+    return None
 
 
 if _pytest_version_ge(8):
