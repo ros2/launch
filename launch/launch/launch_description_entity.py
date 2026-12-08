@@ -37,8 +37,8 @@ class LaunchDescriptionEntity:
     and those methods can be overridden and enhanced by derived classes.
 
     When being introspected, each LaunchDescriptionEntity has its describe(),
-    describe_sub_entities(), and describe_conditional_sub_entities() methods
-    invoked in that order.
+    describe_sub_entities(), describe_conditional_sub_entities(), and
+    describe_details() methods invoked in that order.
     These methods are given no contextual information, but are allowed to
     return a description in each case.
     See the methods for more information.
@@ -98,6 +98,30 @@ class LaunchDescriptionEntity:
         base class's describe_conditional_sub_entities() and extend your own
         list of sub-entities depending on the behavior of your class, but
         calling this default method is not required.
+        """
+        return []
+
+    def describe_details(self) -> List[Tuple[
+        Text,  # text description of the detail
+        Iterable['LaunchDescriptionEntity'],  # list of sub-entities that are details
+    ]]:
+        """
+        Return a list of detail descriptions and lists of sub-entities.
+
+        The list of details is made up of two item tuples, where the first item
+        is a text description of the detail, and the second item is a list of
+        sub-entities which are considered implementation details of this entity.
+
+        Unlike the sub-entities returned by describe_sub_entities(), these are
+        not usually important to express, and so are only shown when the user
+        asks for more details during introspection.
+
+        The list may be empty, which is what the default implementation does.
+
+        In the case of multiple layers of inheritance, you may wish to call the
+        base class's describe_details() and extend your own list of details
+        depending on the behavior of your class, but calling this default method
+        is not required.
         """
         return []
 
