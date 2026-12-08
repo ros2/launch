@@ -16,6 +16,7 @@
 
 import os
 from pathlib import Path
+from unittest.mock import patch
 
 from launch import LaunchContext
 from launch import LaunchDescription
@@ -33,6 +34,15 @@ from launch.substitutions import ThisLaunchFileDir
 from launch.utilities import perform_substitutions
 
 import pytest
+
+
+def _execute_include_with_mock_logger(ld, context, launch_arguments=None):
+    with patch('launch.logging.get_logger') as get_logger:
+        logger = get_logger.return_value
+        kwargs = {} if launch_arguments is None else {'launch_arguments': launch_arguments}
+        action = IncludeLaunchDescription(LaunchDescriptionSource(ld), **kwargs)
+        action.execute(context)
+    return logger
 
 
 def test_include_launch_description_constructors():
@@ -283,3 +293,31 @@ def test_include_python():
         assert len(action.launch_arguments) == 0
 
         assert action.launch_description_source.location == str(simple_launch_file_path)
+
+
+def test_include_warns_when_parent_config_overrides_child_default():
+    """Warn when the parent configuration silently overrides an included default."""
+    ld = LaunchDescription([DeclareLaunchArgument('foo', default_value='child')])
+    context = LaunchContext()
+    context.launch_configurations['foo'] = 'parent'
+    logger = _execute_include_with_mock_logger(ld, context)
+    logger.warning.assert_called_once()
+    args = logger.warning.call_args.args
+    message = args[0] % args[1:]
+    assert "argument 'foo'" in message
+    assert 'parent launch configuration' in message
+
+
+def test_include_does_not_warn_without_parent_config():
+    """Do not warn when the parent does not set the included argument."""
+    ld = LaunchDescription([DeclareLaunchArgument('foo', default_value='child')])
+    logger = _execute_include_with_mock_logger(ld, LaunchContext())
+    logger.warning.assert_not_called()
+
+
+def test_include_does_not_warn_when_argument_is_explicit():
+    """Do not warn when the include passes the argument explicitly."""
+    ld = LaunchDescription([DeclareLaunchArgument('foo', default_value='child')])
+    logger = _execute_include_with_mock_logger(
+        ld, LaunchContext(), launch_arguments={'foo': 'parent'}.items())
+    logger.warning.assert_not_called()
