@@ -26,6 +26,7 @@ from launch_testing.tools import basic_output_filter
 from launch_testing.tools import expect_output
 from launch_testing.tools import expected_output_from_file
 from launch_testing.tools import ProcessProxy
+import pytest
 
 
 def test_basic_output_filter():
@@ -166,6 +167,14 @@ def test_process_proxy():
     proc_info = launch_testing.proc_info_handler.ActiveProcInfoHandler()
     process_action = launch.actions.ExecuteProcess(cmd=['ls', '-las'], name='ls')
     proxy = ProcessProxy(process_action, proc_info, proc_output)
+
+    # The process has not been started yet, so it has no output
+    with pytest.raises(KeyError):
+        proxy.output
+    with pytest.raises(KeyError):
+        proxy.stdout
+    with pytest.raises(KeyError):
+        proxy.stderr
 
     context = launch.launch_context.LaunchContext()
     process_action.prepare(context)
