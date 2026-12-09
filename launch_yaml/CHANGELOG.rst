@@ -2,6 +2,13 @@
 Changelog for package launch_yaml
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+3.9.10 (2026-12-08)
+-------------------
+
+* Accept integers for float attributes in the YAML frontend (`#1068 <https://github.com/ros2/launch/issues/1068>`_) (`#1071 <https://github.com/ros2/launch/issues/1071>`_)
+* Add test for ``equals`` and ``not-equals`` substitutions comparing against empty strings (`#1061 <https://github.com/ros2/launch/issues/1061>`_) (`#1063 <https://github.com/ros2/launch/issues/1063>`_)
+* Contributors: Mikhail Grechannikov, Rahul Seervi
+
 3.9.9 (2026-10-23)
 ------------------
 * Add boolean launch argument frontend tests (`#1043 <https://github.com/ros2/launch/issues/1043>`_) (`#1046 <https://github.com/ros2/launch/issues/1046>`_)

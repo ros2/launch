@@ -2,6 +2,13 @@
 Changelog for package launch_testing
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+3.9.10 (2026-12-08)
+-------------------
+
+* Preserve pytest collection ignore behavior (`#1048 <https://github.com/ros2/launch/issues/1048>`_) (`#1057 <https://github.com/ros2/launch/issues/1057>`_)
+* Allow ``basic_output_filter`` prefix blocks to span multiple lines, including blank lines (`#1050 <https://github.com/ros2/launch/issues/1050>`_) (`#1051 <https://github.com/ros2/launch/issues/1051>`_)
+* Contributors: Chris Lalancette, Dennis Lanov
+
 3.9.9 (2026-10-23)
 ------------------
 

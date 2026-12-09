@@ -2,6 +2,12 @@
 Changelog for package launch
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+3.9.10 (2026-12-08)
+-------------------
+
+* Fix ``equals`` and ``not-equals`` substitutions comparing against empty strings in the frontend (`#1061 <https://github.com/ros2/launch/issues/1061>`_) (`#1063 <https://github.com/ros2/launch/issues/1063>`_)
+* Contributors: Rahul Seervi
+
 3.9.9 (2026-10-23)
 ------------------
 * Add boolean launch argument frontend tests (`#1043 <https://github.com/ros2/launch/issues/1043>`_) (`#1046 <https://github.com/ros2/launch/issues/1046>`_)
