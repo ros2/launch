@@ -2,6 +2,19 @@
 Changelog for package launch_xml
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Fix equals and not-equals substitutions comparing against '' in the frontend (`#1061 <https://github.com/ros2/launch/issues/1061>`_)
+  The XML and YAML frontends parse an empty argument, like the '' in
+  $(equals $(var test) ''), into an empty list of substitutions.
+  EqualsSubstitution.__init_\_ does not treat an empty list as a
+  substitution, so it stringifies it to '[]'. As a result an empty value
+  compared unequal to '', and the literal value '[]' compared equal to it.
+  Pass an empty argument from parse() on as an empty string. This also
+  fixes not-equals, which inherits parse().
+  Fixes `#1060 <https://github.com/ros2/launch/issues/1060>`_
+* Contributors: Rahul Seervi
+
 3.10.3 (2026-10-23)
 -------------------
 * Add boolean launch argument frontend tests (`#1043 <https://github.com/ros2/launch/issues/1043>`_)

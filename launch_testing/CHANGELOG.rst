@@ -2,6 +2,45 @@
 Changelog for package launch_testing
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Raise KeyError for output of a process that has not started (`#1091 <https://github.com/ros2/launch/issues/1091>`_)
+  IoHandler.__getitem_\_ looked up a process action by
+  process_details["name"], but process_details is None until the
+  action has been prepared.  Asking for the output of a process that
+  had not been started yet (for instance, ProcessProxy.output called
+  right after launch_process()) therefore raised an unhelpful
+  TypeError.
+  Raise KeyError instead, which is what is already raised for a process
+  that has started but not produced any output yet, so callers can
+  treat both cases as "no output yet".
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Loosen the timeout for terminating_proc_launch_test.py (`#1082 <https://github.com/ros2/launch/issues/1082>`_)
+  It is currently set at 2 seconds, which works for most
+  purposes, but for slow machines, it can take longer than
+  that.  Increase it to 10 seconds which matches the other
+  tests in here.
+* fix: preserve pytest collection ignore behavior (`#1048 <https://github.com/ros2/launch/issues/1048>`_)
+* Allow prefix blocks to span multiple lines, even blank ones. (`#1050 <https://github.com/ros2/launch/issues/1050>`_)
+  * Allow prefix blocks to span multiple lines, even blank ones.
+  A prefix passed to basic_output_filter was matched against one output
+  line at a time, so there was no way to ignore a multi-line message as a
+  unit. In particular, a blank line could never be filtered: it has no
+  prefix, and an empty prefix would match every line.  This showed
+  up as the ros2lifecycle tests under Connext failing on aarch64,
+  because that combination uses the open-source license.
+  Fix this by splitting each prefix on newlines. A prefix with a single
+  segment behaves exactly as before. A prefix with several segments
+  matches a run of consecutive output lines, one per segment, where each
+  line must start with its segment and an empty segment matches only an
+  empty line. When the whole run matches, all of its lines are dropped together;
+  partial matches leave the output untouched. The function signature is unchanged,
+  so existing callers are unaffected.
+  * Use testwrap.dedent.
+  As pointed out in the review, we do this elsewhere.
+  ---------
+* Contributors: Chris Lalancette, Dennis Lanov
+
 3.10.3 (2026-10-23)
 -------------------
 

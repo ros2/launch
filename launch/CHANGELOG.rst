@@ -2,6 +2,37 @@
 Changelog for package launch
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Fix incorrect wrapped module reference in logging handlers (`#1085 <https://github.com/ros2/launch/issues/1085>`_)
+* Remove deprecated string literal period support from TimerAction (`#1081 <https://github.com/ros2/launch/issues/1081>`_)
+  Passing a string literal as the `period` of `TimerAction` has been
+  deprecated since https://github.com/ros2/launch/pull/462 (Galactic):
+  the string was converted to a `float` with a warning. Now it raises a
+  `TypeError`, so pass a `float` or a substitution instead. This also
+  applies to a quoted number in a YAML launch file, e.g.,
+  `period: "1.0"`, which reaches `TimerAction` as a string literal.
+* Remove deprecated Parser extension methods (`#1080 <https://github.com/ros2/launch/issues/1080>`_)
+  `Parser.is_extension_valid()` and `Parser.get_parser_from_extension()`
+  have been deprecated since https://github.com/ros2/launch/pull/516
+  (Humble) in favor of `Parser.is_filename_valid()` and
+  `Parser.get_parsers_from_filename()`.
+* Remove deprecated LaunchConfigurationEquals/NotEquals conditions (`#1079 <https://github.com/ros2/launch/issues/1079>`_)
+  `LaunchConfigurationEquals` and `LaunchConfigurationNotEquals` have
+  been deprecated since https://github.com/ros2/launch/pull/649 (Iron) in
+  favor of `IfCondition` or `UnlessCondition` with the
+  `EqualsSubstitution` and `NotEqualsSubstitution` substitutions.
+* Fix equals and not-equals substitutions comparing against '' in the frontend (`#1061 <https://github.com/ros2/launch/issues/1061>`_)
+  The XML and YAML frontends parse an empty argument, like the '' in
+  $(equals $(var test) ''), into an empty list of substitutions.
+  EqualsSubstitution.__init_\_ does not treat an empty list as a
+  substitution, so it stringifies it to '[]'. As a result an empty value
+  compared unequal to '', and the literal value '[]' compared equal to it.
+  Pass an empty argument from parse() on as an empty string. This also
+  fixes not-equals, which inherits parse().
+  Fixes `#1060 <https://github.com/ros2/launch/issues/1060>`_
+* Contributors: Christophe Bedard, Dmitry Borovoy, Rahul Seervi
+
 3.10.3 (2026-10-23)
 -------------------
 * Add boolean launch argument frontend tests (`#1043 <https://github.com/ros2/launch/issues/1043>`_)
