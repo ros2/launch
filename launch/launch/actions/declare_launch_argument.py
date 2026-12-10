@@ -208,6 +208,11 @@ class DeclareLaunchArgument(Action):
         """Getter for self.__choices."""
         return self.__choices
 
+    @property
+    def is_optional(self) -> bool:
+        """Whether this launch argument may be omitted without an error."""
+        return False
+
     def execute(self, context: LaunchContext) -> None:
         """Execute the action."""
         if self.name not in context.launch_configurations:

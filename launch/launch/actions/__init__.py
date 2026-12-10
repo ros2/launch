@@ -31,6 +31,7 @@ from .log import LogInfo
 from .log import LogWarning
 from .opaque_coroutine import OpaqueCoroutine
 from .opaque_function import OpaqueFunction
+from .optional_declare_launch_argument import OptionalDeclareLaunchArgument
 from .pop_environment import PopEnvironment
 from .pop_launch_configurations import PopLaunchConfigurations
 from .push_environment import PushEnvironment
@@ -65,6 +66,7 @@ __all__ = [
     'LogWarning',
     'OpaqueCoroutine',
     'OpaqueFunction',
+    'OptionalDeclareLaunchArgument',
     'PopEnvironment',
     'PopLaunchConfigurations',
     'PushEnvironment',

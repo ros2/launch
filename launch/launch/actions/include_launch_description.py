@@ -228,7 +228,11 @@ class IncludeLaunchDescription(Action):
                 exc.add_note(f'while executing {self.describe()}')  # type: ignore
             raise
         for argument, ild_actions in declared_launch_arguments:
-            if argument._conditionally_included or argument.default_value is not None:
+            if (
+                argument._conditionally_included
+                or argument.default_value is not None
+                or argument.is_optional
+            ):
                 continue
             argument_names = my_argument_names
             if ild_actions is not None:
