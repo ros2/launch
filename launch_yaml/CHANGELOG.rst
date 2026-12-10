@@ -2,8 +2,8 @@
 Changelog for package launch_yaml
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+3.11.0 (2026-12-09)
+-------------------
 * Accept integers for float attributes in the YAML frontend (`#1068 <https://github.com/ros2/launch/issues/1068>`_)
 * Fix equals and not-equals substitutions comparing against '' in the frontend (`#1061 <https://github.com/ros2/launch/issues/1061>`_)
   The XML and YAML frontends parse an empty argument, like the '' in

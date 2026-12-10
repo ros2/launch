@@ -2,8 +2,8 @@
 Changelog for package launch
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+3.11.0 (2026-12-09)
+-------------------
 * Fix incorrect wrapped module reference in logging handlers (`#1085 <https://github.com/ros2/launch/issues/1085>`_)
 * Remove deprecated string literal period support from TimerAction (`#1081 <https://github.com/ros2/launch/issues/1081>`_)
   Passing a string literal as the `period` of `TimerAction` has been
