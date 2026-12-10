@@ -14,8 +14,11 @@
 
 """Tests for the LaunchDescriptionSource class."""
 
+from launch import LaunchContext
 from launch import LaunchDescription
 from launch import LaunchDescriptionSource
+from launch.substitutions import LaunchConfiguration
+from launch.substitutions import PathJoinSubstitution
 
 import pytest
 
@@ -53,3 +56,27 @@ def test_launch_description_source_methods():
     assert lds.get_launch_description(MockLaunchContext()) == ld
     assert lds.location == 'location'
     assert lds.method == 'method description'
+
+
+def test_launch_description_source_location_expansion():
+    """Test that location expands substitutions before being visited."""
+    # Plain paths and context-independent substitutions expand right away.
+    lds = LaunchDescriptionSource(location='launch/launch_file.py')
+    assert lds.location == 'launch/launch_file.py'
+
+    lds = LaunchDescriptionSource(
+        location=PathJoinSubstitution(['launch', 'launch_file.py']))
+    assert lds.location == 'launch/launch_file.py'
+
+    # Substitutions that need a launch configuration fall back to a
+    # string representation until the source is visited with a context
+    # that provides it.
+    lds = LaunchDescriptionSource(
+        LaunchDescription(),
+        location=PathJoinSubstitution([LaunchConfiguration('dir'), 'launch_file.py']))
+    assert 'LaunchConfig' in lds.location
+
+    context = LaunchContext()
+    context.launch_configurations['dir'] = 'launch'
+    lds.get_launch_description(context)
+    assert lds.location == 'launch/launch_file.py'
