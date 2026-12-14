@@ -200,27 +200,6 @@ def find_launch_test_entrypoint(path):
         return None
 
 
-@pytest.hookimpl(tryfirst=True)
-def pytest_ignore_collect(collection_path=None, path=None, config=None):
-    # Pytest 8.x signature: (collection_path, path, config)
-    # Pytest < 8 signature: (path, config)
-    p = collection_path or path
-    if p is None:
-        return None
-
-    path_obj = pathlib.Path(p)
-
-    # Ignore .launch.py files to avoid collection failures for launch_pytest tests
-    if path_obj.name.endswith('.launch.py'):
-        return True
-
-    # Ignore standard library collisions (launch.logging.handlers vs logging.handlers)
-    if path_obj.name == 'handlers.py' and path_obj.parent.name == 'logging':
-        return True
-
-    return None
-
-
 if _pytest_version_ge(8):
     def pytest_pycollect_makemodule(module_path, parent):
         return _pytest_pycollect_makemodule(module_path, parent)
