@@ -250,12 +250,12 @@ class ExecuteLocal(Action):
         return self.__sigterm_timeout
 
     @property
-    def output(self):
+    def output(self) -> Union[dict, List[Substitution]]:
         """Getter for output."""
         return self.__output
 
     @property
-    def process_details(self):
+    def process_details(self) -> Optional[Dict[Text, Any]]:
         """Getter for the process details, e.g. name, pid, cmd, etc., or None if not started."""
         return self.__process_event_args
 
@@ -389,7 +389,7 @@ class ExecuteLocal(Action):
             if last_line is not None:
                 buffer.write(last_line)
 
-    def __flush_buffers(self, event, context):
+    def __flush_buffers(self, event, context) -> None:
         line = self.__stdout_buffer.getvalue()
         if line != '':
             self.__stdout_logger.info(
@@ -431,7 +431,7 @@ class ExecuteLocal(Action):
             )
         buffer.seek(new_cursor)
 
-    def __flush_cached_buffers(self, event, context):
+    def __flush_cached_buffers(self, event, context) -> None:
         for line in self.__stdout_buffer:
             self.__stdout_logger.info(
                 self.__output_format.format(line=line, this=self)

@@ -102,7 +102,7 @@ class TimerAction(Action):
             cancel_on_shutdown, bool)
         self.__logger = launch.logging.get_logger(__name__)
 
-    async def _wait_to_fire_event(self, context):
+    async def _wait_to_fire_event(self, context) -> None:
         done, pending = await asyncio.wait(
             [self._canceled_future],
             timeout=type_utils.perform_typed_substitution(context, self.__period, float),

@@ -38,7 +38,7 @@ from ..utilities import normalize_to_list_of_substitutions
 class LogInterface(Action):
 
     def __init__(self, *, msg: SomeSubstitutionsType,
-                 level: SomeSubstitutionsType, **kwargs):
+                 level: SomeSubstitutionsType, **kwargs) -> None:
         """Create a Log action."""
         super().__init__(**kwargs)
 
@@ -119,7 +119,7 @@ class SharedLogSpecificParse(Action):
 class LogInfo(SharedLogSpecificParse, LogInterface):
     """Action that logs a message with level INFO when executed."""
 
-    def __init__(self, *, msg: SomeSubstitutionsType, **kwargs):
+    def __init__(self, *, msg: SomeSubstitutionsType, **kwargs) -> None:
         """Create a LogInfo action."""
         super().__init__(msg=msg, level='INFO', **kwargs)
 
@@ -128,7 +128,7 @@ class LogInfo(SharedLogSpecificParse, LogInterface):
 class LogWarning(SharedLogSpecificParse, LogInterface):
     """Action that logs a message with level WARNING when executed."""
 
-    def __init__(self, *, msg: SomeSubstitutionsType, **kwargs):
+    def __init__(self, *, msg: SomeSubstitutionsType, **kwargs) -> None:
         """Create a LogWarning action."""
         super().__init__(msg=msg, level='WARNING', **kwargs)
 
@@ -137,7 +137,7 @@ class LogWarning(SharedLogSpecificParse, LogInterface):
 class LogDebug(SharedLogSpecificParse, LogInterface):
     """Action that logs a message with level DEBUG when executed."""
 
-    def __init__(self, *, msg: SomeSubstitutionsType, **kwargs):
+    def __init__(self, *, msg: SomeSubstitutionsType, **kwargs) -> None:
         """Create a LogDebug action."""
         super().__init__(msg=msg, level='DEBUG', **kwargs)
 
@@ -146,6 +146,6 @@ class LogDebug(SharedLogSpecificParse, LogInterface):
 class LogError(SharedLogSpecificParse, LogInterface):
     """Action that logs a message with level ERROR when executed."""
 
-    def __init__(self, *, msg: SomeSubstitutionsType, **kwargs):
+    def __init__(self, *, msg: SomeSubstitutionsType, **kwargs) -> None:
         """Create a LogError action."""
         super().__init__(msg=msg, level='ERROR', **kwargs)
