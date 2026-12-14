@@ -18,7 +18,6 @@ from typing import Any
 from typing import Dict
 from typing import List
 from typing import Mapping
-from typing import Optional
 from typing import Text
 from typing import Tuple
 from typing import Type
@@ -50,10 +49,10 @@ class ReplaceEnvironmentVariables(Action):
 
     @classmethod
     def parse(
-        cls: ReplaceEnvironmentVariables,
+        cls: Type['ReplaceEnvironmentVariables'],
         entity: Entity,
         parser: Parser
-    ) -> Tuple[Type[ReplaceEnvironmentVariables], Dict[str, Any]]:
+    ) -> Tuple[Type['ReplaceEnvironmentVariables'], Dict[str, Any]]:
         """Return the `ReplaceEnvironmentVariables` action and kwargs for constructing it."""
         _, kwargs = super().parse(entity, parser)
         env = entity.get_attr('env', data_type=List[Entity], optional=True)
