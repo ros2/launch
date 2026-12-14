@@ -43,7 +43,7 @@ class ReplaceEnvironmentVariables(Action):
     :py:class:`launch.actions.PopEnvironment` action.
     """
 
-    def __init__(self, environment: Optional[Mapping[Text, Text]] = {}, **kwargs) -> None:
+    def __init__(self, environment: Mapping[Text, Text] = {}, **kwargs) -> None:
         """Create a ReplaceEnvironmentVariables action."""
         super().__init__(**kwargs)
         self.__environment = environment
@@ -53,7 +53,7 @@ class ReplaceEnvironmentVariables(Action):
         cls: ReplaceEnvironmentVariables,
         entity: Entity,
         parser: Parser
-    ) -> Tuple[Type[ReplaceEnvironmentVariables], Dict[str,Any]]:
+    ) -> Tuple[Type[ReplaceEnvironmentVariables], Dict[str, Any]]:
         """Return the `ReplaceEnvironmentVariables` action and kwargs for constructing it."""
         _, kwargs = super().parse(entity, parser)
         env = entity.get_attr('env', data_type=List[Entity], optional=True)
@@ -68,7 +68,7 @@ class ReplaceEnvironmentVariables(Action):
         return cls, kwargs
 
     @property
-    def environment(self) -> Optional[Mapping[Text, Text]]:
+    def environment(self) -> Mapping[Text, Text]:
         """Getter for environment."""
         return self.__environment
 
