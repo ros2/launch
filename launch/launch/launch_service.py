@@ -22,6 +22,7 @@ import signal
 import sys
 import threading
 import traceback
+from typing import Any
 from typing import Coroutine
 from typing import Generator
 from typing import Iterable
@@ -157,17 +158,19 @@ class LaunchService:
     def _is_idle(self) -> bool:
         number_of_entity_future_pairs = self._prune_and_count_entity_future_pairs()
         number_of_entity_future_pairs += self._prune_and_count_context_completion_futures()
-        if self.event_loop is not None:
-            tasks_to_ignore = {self.__this_task, self.__process_one_event_task}
-            active_tasks = [
-                task for task in asyncio.all_tasks(self.event_loop)
-                if task not in tasks_to_ignore and not task.done()
-            ]
-        else:
-            active_tasks = []
         return (number_of_entity_future_pairs == 0 and
                 self.__context._event_queue.empty() and
-                len(active_tasks) == 0)
+                len(self._active_background_tasks()) == 0)
+
+    def _active_background_tasks(self) -> List['asyncio.Task[Any]']:
+        """Return the unfinished tasks on the event loop that this service does not own."""
+        if self.event_loop is None:
+            return []
+        tasks_to_ignore = {self.__this_task, self.__process_one_event_task}
+        return [
+            task for task in asyncio.all_tasks(self.event_loop)
+            if task not in tasks_to_ignore and not task.done()
+        ]
 
     @contextlib.contextmanager
     def _prepare_run_loop(
@@ -335,14 +338,27 @@ class LaunchService:
                     # Add the process event task to the list of awaitables
                     entity_futures.append(process_one_event_task)
 
-                    # Wait on events and futures
+                    # A background task keeps the service from being idle, so the end of
+                    # one has to wake this loop: it may be the last work left, and it may
+                    # finish without emitting an event or completing a tracked future.
+                    background_tasks = {
+                        task for task in self._active_background_tasks()
+                        if task not in entity_futures
+                    }
+                    awaitables: List['asyncio.Future[Any]'] = [
+                        *entity_futures, *background_tasks]
+
+                    # Wait on events, futures and background tasks
                     completed_tasks, _ = await asyncio.wait(
-                        entity_futures,
+                        awaitables,
                         return_when=asyncio.FIRST_COMPLETED
                     )
                     # Propagate exception from completed tasks
                     exception_to_raise = None
                     for task in completed_tasks:
+                        if task in background_tasks:
+                            # Only observed for its completion; its owner handles its result.
+                            continue
                         exc = task.exception()
                         if exc is None:
                             continue
