@@ -97,6 +97,21 @@ params = [
 ]
 
 
+def test_output_loggers_use_configured_log_file_name(log_dir, mock_clean_env):
+    """Output with 'log' goes to the configured main log file by default."""
+    launch.logging.reset()
+    launch.logging.launch_config.log_dir = log_dir
+    launch.logging.launch_config.log_file_name = 'my_run.log'
+    # Actions like ExecuteProcess don't pass the main log file name.
+    stdout_logger, _ = launch.logging.get_output_loggers('some-proc', 'log')
+    stdout_logger.info('foo')
+
+    launch.logging.launch_config.get_log_file_handler('my_run.log').flush()
+    with open(launch.logging.launch_config.get_log_file_path('my_run.log'), 'r') as f:
+        assert re.match(r'[0-9]+\.[0-9]+ foo', f.read()) is not None
+    assert not os.path.exists(launch.logging.launch_config.get_log_file_path('launch.log'))
+
+
 @pytest.mark.parametrize('config,checks,main_log_file_name', params)
 def test_output_loggers_configuration(
     capsys, log_dir, config, checks, main_log_file_name, mock_clean_env
