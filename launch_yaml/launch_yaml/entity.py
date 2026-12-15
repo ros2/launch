@@ -17,6 +17,7 @@
 from typing import List
 from typing import Optional
 from typing import Text
+from typing import Type
 from typing import Union
 
 from launch.frontend import Entity as BaseEntity
@@ -99,7 +100,7 @@ class Entity(BaseEntity):
         self,
         name: Text,
         *,
-        data_type: AllowedTypesType = str,
+        data_type: Optional[Union[AllowedTypesType, Type[List[BaseEntity]]]] = str,
         optional: bool = False,
         can_be_str: bool = True,
     ) -> Optional[Union[
