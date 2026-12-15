@@ -104,7 +104,10 @@ class EqualsSubstitution(Substitution):
         """Parse `EqualsSubstitution` substitution."""
         if len(data) != 2:
             raise TypeError('and substitution expects 2 arguments')
-        return cls, {'left': data[0], 'right': data[1]}
+        # The frontend parses an empty argument, like '', into an empty list.
+        # Pass it on as an empty string, so __init__ doesn't turn it into '[]'.
+        left, right = ('' if isinstance(arg, Sequence) and len(arg) == 0 else arg for arg in data)
+        return cls, {'left': left, 'right': right}
 
     @property
     def left(self) -> List[Substitution]:
@@ -118,7 +121,9 @@ class EqualsSubstitution(Substitution):
 
     def describe(self) -> Text:
         """Return a description of this substitution as a string."""
-        return f'EqualsSubstitution({self.left} {self.right})'
+        left = ' + '.join(sub.describe() for sub in self.left)
+        right = ' + '.join(sub.describe() for sub in self.right)
+        return f'{self.__class__.__name__}({left}, {right})'
 
     def perform(self, context: LaunchContext) -> Text:
         """Perform the substitution."""

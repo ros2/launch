@@ -2,6 +2,38 @@
 Changelog for package launch_yaml
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+3.11.0 (2026-12-09)
+-------------------
+* Accept integers for float attributes in the YAML frontend (`#1068 <https://github.com/ros2/launch/issues/1068>`_)
+* Fix equals and not-equals substitutions comparing against '' in the frontend (`#1061 <https://github.com/ros2/launch/issues/1061>`_)
+  The XML and YAML frontends parse an empty argument, like the '' in
+  $(equals $(var test) ''), into an empty list of substitutions.
+  EqualsSubstitution.__init_\_ does not treat an empty list as a
+  substitution, so it stringifies it to '[]'. As a result an empty value
+  compared unequal to '', and the literal value '[]' compared equal to it.
+  Pass an empty argument from parse() on as an empty string. This also
+  fixes not-equals, which inherits parse().
+  Fixes `#1060 <https://github.com/ros2/launch/issues/1060>`_
+* Contributors: Mikhail Grechannikov, Rahul Seervi
+
+3.10.3 (2026-10-23)
+-------------------
+* Add boolean launch argument frontend tests (`#1043 <https://github.com/ros2/launch/issues/1043>`_)
+* Contributors: Om Vaghasiya
+
+3.10.2 (2026-10-01)
+-------------------
+* Make level attribute required on log action and remove log_info.py (`#1024 <https://github.com/ros2/launch/issues/1024>`_)
+* Use the SPDX identifier Apache-2.0 in license declarations (`#1013 <https://github.com/ros2/launch/issues/1013>`_)
+* Sandbox environment variables in launch_xml/launch_yaml tests (`#1001 <https://github.com/ros2/launch/issues/1001>`_)
+* Contributors: Michael Carroll, Peace. A
+
+3.10.1 (2026-09-02)
+-------------------
+* Add string strip substitution (`#997 <https://github.com/ros2/launch/issues/997>`_)
+* fix: parse respawn_max_retries YAML strings (`#969 <https://github.com/ros2/launch/issues/969>`_)
+* Contributors: Dylan Gallagher, Lidang Jiang
+
 3.10.0 (2026-05-07)
 -------------------
 

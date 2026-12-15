@@ -2,6 +2,67 @@
 Changelog for package launch
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+3.11.0 (2026-12-09)
+-------------------
+* Fix incorrect wrapped module reference in logging handlers (`#1085 <https://github.com/ros2/launch/issues/1085>`_)
+* Remove deprecated string literal period support from TimerAction (`#1081 <https://github.com/ros2/launch/issues/1081>`_)
+  Passing a string literal as the `period` of `TimerAction` has been
+  deprecated since https://github.com/ros2/launch/pull/462 (Galactic):
+  the string was converted to a `float` with a warning. Now it raises a
+  `TypeError`, so pass a `float` or a substitution instead. This also
+  applies to a quoted number in a YAML launch file, e.g.,
+  `period: "1.0"`, which reaches `TimerAction` as a string literal.
+* Remove deprecated Parser extension methods (`#1080 <https://github.com/ros2/launch/issues/1080>`_)
+  `Parser.is_extension_valid()` and `Parser.get_parser_from_extension()`
+  have been deprecated since https://github.com/ros2/launch/pull/516
+  (Humble) in favor of `Parser.is_filename_valid()` and
+  `Parser.get_parsers_from_filename()`.
+* Remove deprecated LaunchConfigurationEquals/NotEquals conditions (`#1079 <https://github.com/ros2/launch/issues/1079>`_)
+  `LaunchConfigurationEquals` and `LaunchConfigurationNotEquals` have
+  been deprecated since https://github.com/ros2/launch/pull/649 (Iron) in
+  favor of `IfCondition` or `UnlessCondition` with the
+  `EqualsSubstitution` and `NotEqualsSubstitution` substitutions.
+* Fix equals and not-equals substitutions comparing against '' in the frontend (`#1061 <https://github.com/ros2/launch/issues/1061>`_)
+  The XML and YAML frontends parse an empty argument, like the '' in
+  $(equals $(var test) ''), into an empty list of substitutions.
+  EqualsSubstitution.__init_\_ does not treat an empty list as a
+  substitution, so it stringifies it to '[]'. As a result an empty value
+  compared unequal to '', and the literal value '[]' compared equal to it.
+  Pass an empty argument from parse() on as an empty string. This also
+  fixes not-equals, which inherits parse().
+  Fixes `#1060 <https://github.com/ros2/launch/issues/1060>`_
+* Contributors: Christophe Bedard, Dmitry Borovoy, Rahul Seervi
+
+3.10.3 (2026-10-23)
+-------------------
+* Add boolean launch argument frontend tests (`#1043 <https://github.com/ros2/launch/issues/1043>`_)
+* Correct the docstring of DeclareBooleanLaunchArgument (`#1044 <https://github.com/ros2/launch/issues/1044>`_)
+* Fix XML examples in DeclareLaunchArgument and DeclareBooleanLaunchArgument docs (`#1037 <https://github.com/ros2/launch/issues/1037>`_)
+* Make documentation for XML <arg> default match behavior (`#1032 <https://github.com/ros2/launch/issues/1032>`_)
+* Fix launch logging of lazy format arguments (`#1019 <https://github.com/ros2/launch/issues/1019>`_)
+* Contributors: Alejandro Hernández Cordero, Jasper van Brakel, Matthew Elwin, Om Vaghasiya, manbujingxindele
+
+3.10.2 (2026-10-01)
+-------------------
+* Add documentation for signal handling in launch (`#1025 <https://github.com/ros2/launch/issues/1025>`_)
+* Fix `#666 <https://github.com/ros2/launch/issues/666>`_ handle SIGTERM (`#712 <https://github.com/ros2/launch/issues/712>`_)
+* Describe nested substitutions in conditional expressions (`#1012 <https://github.com/ros2/launch/issues/1012>`_)
+* Add OpaqueFunction to the Basic Actions documentation (`#826 <https://github.com/ros2/launch/issues/826>`_) (`#1017 <https://github.com/ros2/launch/issues/1017>`_)
+* Make level attribute required on log action and remove log_info.py (`#1024 <https://github.com/ros2/launch/issues/1024>`_)
+* Document how the event system works more explicitly (`#1016 <https://github.com/ros2/launch/issues/1016>`_)
+* Reject invalid executable boolean attributes (`#1004 <https://github.com/ros2/launch/issues/1004>`_)
+* Use the SPDX identifier Apache-2.0 in license declarations (`#1013 <https://github.com/ros2/launch/issues/1013>`_)
+* Reject invalid GroupAction boolean attributes (`#1003 <https://github.com/ros2/launch/issues/1003>`_)
+* Contributors: Alistair English, Cian Donovan, Michael Carroll, Peace. A, Sunghyun Kwon, William Woodall, Xxy-0905, 渠超胜
+
+3.10.1 (2026-09-02)
+-------------------
+* Apply launch prefix without overwriting the logger name (`#976 <https://github.com/ros2/launch/issues/976>`_)
+* Add string strip substitution (`#997 <https://github.com/ros2/launch/issues/997>`_)
+* fix: parse respawn_max_retries YAML strings (`#969 <https://github.com/ros2/launch/issues/969>`_)
+* Fix LaunchService._is_idle() to consider active background tasks (`#996 <https://github.com/ros2/launch/issues/996>`_)
+* Contributors: Dylan Gallagher, Lidang Jiang, Mosiwon, William Woodall
+
 3.10.0 (2026-05-07)
 -------------------
 * Robust pytest_ignore_collect for multi-version Pytest compatibility (`#974 <https://github.com/ros2/launch/issues/974>`_)

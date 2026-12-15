@@ -59,18 +59,18 @@ class TestTerminatingProc(unittest.TestCase):
         with launch_testing.tools.launch_process(
             launch_service, proc_action, proc_info, proc_output
         ):
-            proc_info.assertWaitForStartup(process=proc_action, timeout=2)
+            proc_info.assertWaitForStartup(process=proc_action, timeout=10)
             proc_output.assertWaitFor(
-                'Starting Up', process=proc_action, timeout=2, stream='stdout'
+                'Starting Up', process=proc_action, timeout=10, stream='stdout'
             )
             proc_output.assertWaitFor(
-                'Emulating Work', process=proc_action, timeout=2, stream='stdout'
+                'Emulating Work', process=proc_action, timeout=10, stream='stdout'
             )
-            proc_output.assertWaitFor('Done', process=proc_action, timeout=2, stream='stdout')
+            proc_output.assertWaitFor('Done', process=proc_action, timeout=10, stream='stdout')
             proc_output.assertWaitFor(
-                'Shutting Down', process=proc_action, timeout=2, stream='stdout'
+                'Shutting Down', process=proc_action, timeout=10, stream='stdout'
             )
-            proc_info.assertWaitForShutdown(process=proc_action, timeout=4)
+            proc_info.assertWaitForShutdown(process=proc_action, timeout=10)
         launch_testing.asserts.assertExitCodes(proc_info, process=proc_action)
 
     def test_with_args(self, launch_service, proc_info, proc_output):
@@ -79,22 +79,22 @@ class TestTerminatingProc(unittest.TestCase):
         with launch_testing.tools.launch_process(
             launch_service, proc_action, proc_info, proc_output
         ):
-            proc_info.assertWaitForStartup(process=proc_action, timeout=2)
+            proc_info.assertWaitForStartup(process=proc_action, timeout=10)
             proc_output.assertWaitFor(
-                'Starting Up', process=proc_action, timeout=2, stream='stdout'
+                'Starting Up', process=proc_action, timeout=10, stream='stdout'
             )
             proc_output.assertWaitFor(
-                "Called with arguments ['--foo', 'bar']", process=proc_action, timeout=2,
+                "Called with arguments ['--foo', 'bar']", process=proc_action, timeout=10,
                 stream='stdout'
             )
             proc_output.assertWaitFor(
-                'Emulating Work', process=proc_action, timeout=2, stream='stdout'
+                'Emulating Work', process=proc_action, timeout=10, stream='stdout'
             )
-            proc_output.assertWaitFor('Done', process=proc_action, timeout=2, stream='stdout')
+            proc_output.assertWaitFor('Done', process=proc_action, timeout=10, stream='stdout')
             proc_output.assertWaitFor(
-                'Shutting Down', process=proc_action, timeout=2, stream='stdout'
+                'Shutting Down', process=proc_action, timeout=10, stream='stdout'
             )
-            proc_info.assertWaitForShutdown(process=proc_action, timeout=4)
+            proc_info.assertWaitForShutdown(process=proc_action, timeout=10)
         launch_testing.asserts.assertExitCodes(proc_info, process=proc_action)
 
     def test_unhandled_exception(self, launch_service, proc_output, proc_info):
@@ -103,15 +103,15 @@ class TestTerminatingProc(unittest.TestCase):
         with launch_testing.tools.launch_process(
             launch_service, proc_action, proc_info, proc_output
         ):
-            proc_info.assertWaitForStartup(process=proc_action, timeout=2)
+            proc_info.assertWaitForStartup(process=proc_action, timeout=10)
             proc_output.assertWaitFor(
-                'Starting Up', process=proc_action, timeout=2, stream='stdout'
+                'Starting Up', process=proc_action, timeout=10, stream='stdout'
             )
             proc_output.assertWaitFor(
-                "Called with arguments ['--exception']", process=proc_action, timeout=2,
+                "Called with arguments ['--exception']", process=proc_action, timeout=10,
                 stream='stdout'
             )
-            proc_info.assertWaitForShutdown(process=proc_action, timeout=4)
+            proc_info.assertWaitForShutdown(process=proc_action, timeout=10)
         launch_testing.asserts.assertExitCodes(
             proc_info, process=proc_action, allowable_exit_codes=[1]
         )

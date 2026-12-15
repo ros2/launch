@@ -14,12 +14,15 @@
 
 """Module for Entity class."""
 
+from typing import Any
 from typing import List
 from typing import Optional
 from typing import overload
 from typing import Text
 from typing import Type
 from typing import TypeVar
+
+from ..utilities.type_utils import AllowedValueType
 
 
 TargetType = TypeVar('TargetType')
@@ -44,12 +47,9 @@ class Entity:
         raise NotImplementedError()
 
     # We need a few overloads for type checking:
-    # - Depending on optional, the return value is either T or Optional[T].
-    # Unfortunately, if the optional is not present, we need another overload to denote the
-    # default, so this has three values: true, false and not present.
-    # - If no data type is passed, the return type is str. Similar to the above, it has two
-    # possibilities: present or not present.
-    # => 6 overloads to cover every combination
+    # - Depending on `optional`, the return value is either T or Optional[T].
+    # - `data_type` can be a specific type `Type[TargetType]`, `None` (YAML parsing
+    #   returning any `AllowedValueType`), or omitted (defaulting to `str`).
     @overload
     def get_attr(self, name: Text, *, data_type: Type[TargetType],  # noqa: F811
                  optional: bool, can_be_str: bool = True) -> Optional[TargetType]:
@@ -58,6 +58,16 @@ class Entity:
     @overload
     def get_attr(self, name: Text, *, data_type: Type[TargetType],  # noqa: F811
                  can_be_str: bool = True) -> TargetType:
+        ...
+
+    @overload
+    def get_attr(self, name: Text, *, data_type: None,  # noqa: F811
+                 optional: bool, can_be_str: bool = True) -> Optional[AllowedValueType]:
+        ...
+
+    @overload
+    def get_attr(self, name: Text, *, data_type: None,  # noqa: F811
+                 can_be_str: bool = True) -> AllowedValueType:
         ...
 
     @overload
@@ -71,12 +81,12 @@ class Entity:
 
     def get_attr(  # noqa: F811
         self,
-        name,
+        name: Text,
         *,
-        data_type=str,
-        optional=False,
-        can_be_str=True,
-    ):
+        data_type: Optional[Type[Any]] = str,
+        optional: bool = False,
+        can_be_str: bool = True,
+    ) -> Any:
         """
         Access an attribute of the entity.
 

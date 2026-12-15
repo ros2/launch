@@ -2,6 +2,22 @@
 Changelog for package test_launch_testing
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+3.11.0 (2026-12-09)
+-------------------
+
+3.10.3 (2026-10-23)
+-------------------
+
+3.10.2 (2026-10-01)
+-------------------
+* Use the SPDX identifier Apache-2.0 in license declarations (`#1013 <https://github.com/ros2/launch/issues/1013>`_)
+* Contributors: Michael Carroll
+
+3.10.1 (2026-09-02)
+-------------------
+* use C++ 20 in default. (`#980 <https://github.com/ros2/launch/issues/980>`_)
+* Contributors: Tomoya Fujita
+
 3.10.0 (2026-05-07)
 -------------------
 

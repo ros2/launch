@@ -74,11 +74,16 @@ class IoHandler:
 
         :param key: The process to get the output for
         :type key: String, or launch.actions.ExecuteProcess
+        :raises KeyError: If the process has not been started or has produced no output
         """
         if isinstance(key, str):
             return list(self._process_name_dict[key])
         else:
-            return list(self._process_name_dict[key.process_details['name']])
+            process_details = key.process_details
+            if process_details is None:
+                # The process has not been started yet, so it has no output
+                raise KeyError(key)
+            return list(self._process_name_dict[process_details['name']])
 
 
 class ActiveIoHandler:

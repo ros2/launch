@@ -68,7 +68,7 @@ class _module_wrapper(types.ModuleType):
                 if not issubclass(obj, logging.Handler):
                     continue
                 self._handlers[name] = with_per_logger_formatting(obj)
-        self._module = module
+        self._module = wrapped_module
 
     def __getattr__(self, name):
         if name in self._handlers:

@@ -9,7 +9,7 @@ package_name = 'launch_pytest'
 
 setup(
     name=package_name,
-    version='3.10.0',
+    version='3.11.0',
     packages=find_packages(exclude=['test']),
     data_files=[
         ('share/ament_index/resource_index/packages', [f'resource/{package_name}']),
@@ -45,7 +45,7 @@ setup(
     description='Create tests which involve launch files and multiple processes.',
     long_description=('A package to create tests which involve'
                       ' launch files and multiple processes.'),
-    license='Apache License, Version 2.0',
+    license='Apache-2.0',
     extras_require={
         'test': [
             'pytest',
