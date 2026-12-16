@@ -78,8 +78,8 @@ Run the test with pytest:
    collecting ... collected 1 item
 
    test_hello.py::test_says_hello PASSED                                    [100%]
-   ...
-   ======================== 1 passed, 3 warnings in 0.02s =========================
+
+   ============================== 1 passed in 0.02s ===============================
 
 How a launch test runs
 ----------------------
