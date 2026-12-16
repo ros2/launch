@@ -57,7 +57,7 @@ class Entity(BaseEntity):
     def children(self) -> List['Entity']:
         """Get the Entity's children."""
         self.__read_children = {item.tag for item in self.__xml_element}
-        return [Entity(item) for item in self.__xml_element]
+        return [Entity(item, parent=self) for item in self.__xml_element]
 
     def assert_entity_completely_parsed(self):
         unparsed_nested_tags = {item.tag for item in self.__xml_element} - self.__read_children
@@ -104,7 +104,7 @@ class Entity(BaseEntity):
                 else:
                     raise attr_error
             self.__read_children.add(return_list[0].tag)
-            return [Entity(item) for item in return_list]
+            return [Entity(item, parent=self) for item in return_list]
         value = None
         if name in self.__xml_element.attrib:
             name_sep = name + '-sep'
@@ -124,7 +124,7 @@ class Entity(BaseEntity):
             value = get_typed_value(value, data_type, can_be_str=can_be_str)
         except ValueError:
             raise TypeError(
-                "Attribute '{}' of Entity '{}' expected to be of type '{}'."
+                "Attribute '{}' of Entity '{}' expected to be of type '{}'. "
                 "'{}' can not be converted to one of those types".format(
                     name, self.type_name, data_type, value
                 )

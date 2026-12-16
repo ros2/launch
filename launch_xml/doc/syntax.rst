@@ -118,7 +118,7 @@ A substitution there fails when the file is loaded:
 
 .. code-block:: text
 
-   TypeError: Attribute 'shell' of Entity 'executable' expected to be of type '<class 'bool'>'.'$(var sh)' can not be converted to one of those types
+   TypeError: Attribute 'shell' of Entity 'executable' expected to be of type '<class 'bool'>'. '$(var sh)' can not be converted to one of those types
 
 Lists
 -----

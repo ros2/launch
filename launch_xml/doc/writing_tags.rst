@@ -156,7 +156,7 @@ With ``prefixes="a,b"`` and no ``prefixes-sep``, the text is not a list and load
 
 .. code-block:: text
 
-   TypeError: Attribute 'prefixes' of Entity 'say' expected to be of type 'typing.List[str]'.'a,b' can not be converted to one of those types
+   TypeError: Attribute 'prefixes' of Entity 'say' expected to be of type 'typing.List[str]'. 'a,b' can not be converted to one of those types
 
 Child tags
 ----------
