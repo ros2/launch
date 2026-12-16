@@ -17,7 +17,7 @@
 import logging
 from typing import Any
 from typing import Dict
-from typing import Text
+from typing import List
 from typing import Tuple
 from typing import Type
 
@@ -30,6 +30,10 @@ from .emit_event import EmitEvent
 from ..events import Shutdown as ShutdownEvent
 from ..events.process import ProcessExited
 from ..launch_context import LaunchContext
+from ..some_substitutions_type import SomeSubstitutionsType
+from ..substitution import Substitution
+from ..utilities import normalize_to_list_of_substitutions
+from ..utilities import perform_substitutions
 
 
 _logger = logging.getLogger(name='launch')
@@ -37,10 +41,22 @@ _logger = logging.getLogger(name='launch')
 
 @expose_action('shutdown')
 class Shutdown(EmitEvent):
-    """Action that shuts down a launched system by emitting Shutdown when executed."""
+    """
+    Action that shuts down a launched system by emitting Shutdown when executed.
 
-    def __init__(self, *, reason: Text = 'reason not given', **kwargs: Any):
-        super().__init__(event=ShutdownEvent(reason=reason), **kwargs)
+    The ``reason`` can contain substitutions, which are performed when the
+    action is executed.
+    """
+
+    def __init__(self, *, reason: SomeSubstitutionsType = 'reason not given', **kwargs: Any):
+        super().__init__(
+            event=ShutdownEvent(reason=reason if isinstance(reason, str) else ''), **kwargs)
+        self.__reason = normalize_to_list_of_substitutions(reason)
+
+    @property
+    def reason(self) -> List[Substitution]:
+        """Getter for reason."""
+        return self.__reason
 
     @classmethod
     def parse(cls, entity: Entity, parser: Parser
@@ -64,4 +80,5 @@ class Shutdown(EmitEvent):
             _logger.info('process[{}] was required: shutting down launched system'.format(
                 event.process_name))
 
-        super().execute(context)
+        context.emit_event_sync(
+            ShutdownEvent(reason=perform_substitutions(context, self.__reason)))

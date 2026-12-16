@@ -18,6 +18,7 @@ from launch import LaunchContext
 from launch.actions import Shutdown
 from launch.conditions import IfCondition
 from launch.events import Shutdown as ShutdownEvent
+from launch.substitutions import LaunchConfiguration
 
 
 def test_shutdown_execute():
@@ -55,3 +56,14 @@ def test_shutdown_reason():
     event = context._event_queue.get_nowait()
     assert isinstance(event, ShutdownEvent)
     assert event.reason == 'test reason'
+
+
+def test_shutdown_reason_substitution():
+    """Test that substitutions in the reason are performed when executed."""
+    action = Shutdown(reason=['stopped by ', LaunchConfiguration('who')])
+    context = LaunchContext()
+    context.launch_configurations['who'] = 'the test'
+    assert action.visit(context) is None
+    event = context._event_queue.get_nowait()
+    assert isinstance(event, ShutdownEvent)
+    assert event.reason == 'stopped by the test'
