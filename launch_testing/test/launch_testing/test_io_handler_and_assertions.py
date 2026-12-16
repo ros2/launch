@@ -135,6 +135,22 @@ class TestIoHandlerAndAssertions(unittest.TestCase):
         self.assertIn(self.proc_2, self.proc_output.processes())
         self.assertIn(self.proc_3, self.proc_output.processes())
 
+    def test_assert_wait_for_timeout_message(self):
+        with self.assertRaises(AssertionError) as cm:
+            self.proc_output.assertWaitFor(
+                self.NOT_FOUND_TEXT, process=self.proc_1, timeout=0.1, stream='stdout')
+        self.assertEqual(
+            "Timed out after 0.1 s waiting for 'Zazzlefraz' in the stdout of "
+            "process '{}'".format(self.proc_1.name),
+            str(cm.exception))
+
+    def test_assert_wait_for_timeout_message_defaults(self):
+        with self.assertRaises(AssertionError) as cm:
+            self.proc_output.assertWaitFor(self.NOT_FOUND_TEXT, timeout=0.1)
+        self.assertEqual(
+            "Timed out after 0.1 s waiting for 'Zazzlefraz' in the stderr of any process",
+            str(cm.exception))
+
     # ---------- Tests for assertInStdout below this line ----------
     def test_assertInStdout_notices_no_matching_proc(self):
         with self.assertRaisesRegex(Exception, 'Did not find any process') as cm:
