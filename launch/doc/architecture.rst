@@ -101,7 +101,7 @@ This is a non-exhaustive list of actions that ``launch`` may provide:
 
 - :class:`launch.actions.Shutdown`
 
-  - This action will shut down the launch system, giving an optional reason.
+  - This action will shut down the launch system, giving an optional reason, which can contain substitutions.
 
 - :class:`launch.actions.OpaqueFunction`
 
