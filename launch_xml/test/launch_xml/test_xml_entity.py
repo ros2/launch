@@ -46,3 +46,25 @@ def test_xml_entity_get_attr_data_type_none():
 
     with pytest.raises(AttributeError):
         entity.get_attr('missing', data_type=None)
+
+
+def test_xml_entity_children_have_parent():
+    """Verify child entities point back to the entity they come from."""
+    element = ET.fromstring('<executable cmd="ls"><env name="A" value="1"/></executable>')
+    entity = Entity(element)
+    assert entity.parent is None
+
+    children = entity.children
+    assert len(children) == 1
+    assert children[0].parent is entity
+
+    env = entity.get_attr('env', data_type=List[Entity])
+    assert env[0].parent is entity
+
+
+def test_xml_entity_get_attr_conversion_error_message():
+    """Verify the conversion error message is readable."""
+    entity = Entity(ET.fromstring('<executable shell="maybe"/>'))
+    with pytest.raises(TypeError) as excinfo:
+        entity.get_attr('shell', data_type=bool, can_be_str=False)
+    assert "type '<class 'bool'>'. 'maybe' can not be converted" in str(excinfo.value)
