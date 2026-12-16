@@ -28,6 +28,18 @@ from .util import NoMatchingProcessException
 from .util import resolveProcesses
 
 
+def _describe_process(process, cmd_args):
+    if process is None:
+        description = 'any process'
+    elif isinstance(process, str):
+        description = "process '{}'".format(process)
+    else:
+        description = "process '{}'".format(getattr(process, 'name', process))
+    if cmd_args is not None:
+        description += ' with arguments {!r}'.format(cmd_args)
+    return description
+
+
 class IoHandler:
     """
     Holds stdout captured from running processes.
@@ -146,9 +158,20 @@ class ActiveIoHandler:
         with self._sync_lock:
             return self._io_handler[key]
 
-    def assertWaitFor(self, *args, **kwargs):
-        success = self.waitFor(*args, **kwargs)
-        assert success, 'Waiting for output timed out'
+    def assertWaitFor(
+        self,
+        expected_output,
+        process=None,
+        cmd_args=None,
+        *,
+        timeout=10,
+        stream='stderr',
+        **kwargs
+    ):
+        success = self.waitFor(
+            expected_output, process, cmd_args, timeout=timeout, stream=stream, **kwargs)
+        assert success, 'Timed out after {} s waiting for {!r} in the {} of {}'.format(
+            timeout, expected_output, stream, _describe_process(process, cmd_args))
 
     def waitFor(
         self,

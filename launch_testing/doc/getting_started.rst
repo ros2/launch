@@ -100,6 +100,7 @@ The test methods ask for the objects they need by naming them as arguments.
 
    ``proc_output.assertWaitFor()`` looks at ``stderr`` by default.
    Pass ``stream='stdout'`` to check what a process prints with ``print()``.
+   When it times out, the error says which text, stream and process it was waiting for.
 
 Running the test
 ----------------
@@ -168,10 +169,10 @@ If ``Count 3`` is replaced with ``Count 30`` in both test classes, both checks f
      File "./test_counter.py", line 29, in test_counts_to_three
        proc_output.assertWaitFor('Count 30', process=counter, timeout=5, stream='stdout')
        ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-     File "<launch_testing>/launch_testing/io_handler.py", line 151, in assertWaitFor
-       assert success, 'Waiting for output timed out'
+     File "<launch_testing>/launch_testing/io_handler.py", line 173, in assertWaitFor
+       assert success, 'Timed out after {} s waiting for {!r} in the {} of {}'.format(
               ^^^^^^^
-   AssertionError: Waiting for output timed out
+   AssertionError: Timed out after 5 s waiting for 'Count 30' in the stdout of process 'counter-1'
 
    ----------------------------------------------------------------------
    Ran 1 test in X.XXXs
