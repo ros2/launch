@@ -22,9 +22,10 @@ e.get_attr('value', data_type=float) == 2.0
 By default, the value of the attribute is returned as a string.
 
 Allowed types are:
-    - scalar types: `str, int, float, bool`
-    - An uniform list, e.g.: `List[int]`.
-    - The list of entities type: `List[Entity]` (see below).
+
+- scalar types: `str, int, float, bool`
+- An uniform list, e.g.: `List[int]`.
+- The list of entities type: `List[Entity]` (see below).
 
 `List` is the usual object from the `typing` package.
 `data_type` can also be set to `None`, in which case yaml rules will be used.
@@ -96,4 +97,4 @@ It returns a list of `launch_xml.Entity` wrapping each of the XML children.
 
 ## Built-in substitutions
 
-See [this](https://github.com/ros2/design/blob/d3a35d7ea201721892993e85e28a5a223cdaa001/articles/151_roslaunch_xml.md) document.
+See the [reference](https://docs.ros.org/en/rolling/p/launch_xml/user_docs/reference.html) for all tags and substitutions, and the [design document](https://github.com/ros2/design/blob/d3a35d7ea201721892993e85e28a5a223cdaa001/articles/151_roslaunch_xml.md).
