@@ -99,7 +99,7 @@ Environment variables
 
 ``reset_env``
    Restores the environment that launch started with (:class:`launch.actions.ResetEnvironment`).
-   It has no keys: write it as ``reset_env: {}``.
+   It has no keys: write it as ``reset_env: {}``, or as ``reset_env:`` with no value.
 
 Grouping, including and repeating
 ---------------------------------

@@ -44,8 +44,7 @@ The value of that key can take four forms:
 - A mapping with the keys of the entity, e.g. ``message`` for ``log_info``.
 - A list, when the entity has children and no keys, e.g. a ``group`` with default options.
 - A mapping with the keys and a ``children`` key holding the list of children.
-- An empty mapping, ``{}``, when the entity has neither keys nor children, e.g. ``reset_env``.
-  Leaving the value empty (``- reset_env:``) makes it ``null`` in YAML, which is not accepted.
+- An empty mapping, ``{}``, or no value at all (``- reset_env:``), when the entity has neither keys nor children, e.g. ``reset_env``.
 
 An item with two keys, e.g. ``log_info`` and ``log_warning`` in the same item, is reported as ``Subentities must be a dictionary with only one key, which is the entity type``.
 
