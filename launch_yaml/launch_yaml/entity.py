@@ -39,7 +39,8 @@ class Entity(BaseEntity):
     ) -> Text:
         """Create an Entity."""
         self.__type_name = type_name
-        self.__element = element
+        # An entity written with no value, e.g. `- reset_env:`, is loaded as None.
+        self.__element = {} if element is None else element
         self.__parent = parent
         self.__read_keys = set()
         self.__children_called = False
@@ -66,7 +67,7 @@ class Entity(BaseEntity):
         if isinstance(self.__element, dict):
             if 'children' not in self.__element:
                 raise ValueError(
-                    f'Expected entity `{self.__type_name}` to have children entities.'
+                    f'Expected entity `{self.__type_name}` to have children entities. '
                     f'That can be a list of subentities or a dictionary with a `children` '
                     'list element')
             self.__read_keys.add('children')
@@ -80,7 +81,7 @@ class Entity(BaseEntity):
                     'Subentities must be a dictionary with only one key'
                     ', which is the entity type')
             type_name = list(child.keys())[0]
-            entities.append(Entity(child[type_name], type_name))
+            entities.append(Entity(child[type_name], type_name, parent=self))
         return entities
 
     def assert_entity_completely_parsed(self):
@@ -126,8 +127,8 @@ class Entity(BaseEntity):
         self.__read_keys.add(name)
         data = self.__element[name]
         if check_is_list_entity(data_type):
-            if isinstance(data, list) and isinstance(data[0], dict):
-                return [Entity(child, name) for child in data]
+            if isinstance(data, list) and all(isinstance(child, dict) for child in data):
+                return [Entity(child, name, parent=self) for child in data]
             raise TypeError(
                 "Attribute '{}' of Entity '{}' expected to be a list of dictionaries.".format(
                     name, self.type_name

@@ -45,3 +45,32 @@ def test_yaml_entity_get_attr_data_type_none():
 
     with pytest.raises(AttributeError):
         entity.get_attr('missing', data_type=None)
+
+
+def test_yaml_entity_without_value():
+    """Verify an entity written with no value, e.g. `- reset_env:`, has no keys."""
+    entity = Entity(None, 'reset_env')
+    assert entity.get_attr('missing', optional=True) is None
+    entity.assert_entity_completely_parsed()
+
+
+def test_yaml_entity_empty_list_of_entities():
+    """Verify an empty list of nested entities, e.g. `env: []`, is an empty list."""
+    entity = Entity({'cmd': 'ls', 'env': []}, 'executable')
+    assert entity.get_attr('env', data_type=List[Entity]) == []
+
+
+def test_yaml_entity_children_have_parent():
+    """Verify child entities point back to the entity they come from."""
+    entity = Entity(
+        {'env': [{'name': 'A', 'value': '1'}], 'children': [{'log_info': {'message': 'x'}}]},
+        'group')
+    assert entity.get_attr('env', data_type=List[Entity])[0].parent is entity
+    assert entity.children[0].parent is entity
+
+
+def test_yaml_entity_children_error_message():
+    """Verify the error for an entity without children is readable."""
+    with pytest.raises(ValueError) as excinfo:
+        Entity({'scoped': True}, 'group').children
+    assert 'children entities. That can be' in str(excinfo.value)
