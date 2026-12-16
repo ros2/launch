@@ -33,5 +33,5 @@ class InvalidConditionExpressionError(ValueError):
             .format(
                 ', '.join(valid_expressions),
                 expression,
-                ' + '.join([str(sub) for sub in unexpanded_expression]))
+                ' + '.join([sub.describe() for sub in unexpanded_expression]))
         )

@@ -21,6 +21,8 @@ from launch import LaunchContext
 from launch.substitutions import EqualsSubstitution
 from launch.substitutions import PathJoinSubstitution
 
+import pytest
+
 
 def test_equals_substitution():
     def _permute_assertion(left, right, context, output):
@@ -113,3 +115,8 @@ def test_equals_substitution():
     path = ['asd', 'bsd', 'cds']
     sub = PathJoinSubstitution(path)
     assert EqualsSubstitution(sub, os.path.join(*path)).perform(lc) == 'true'
+
+
+def test_equals_substitution_parse_error():
+    with pytest.raises(TypeError, match='^EqualsSubstitution expects 2 arguments$'):
+        EqualsSubstitution.parse(['a'])

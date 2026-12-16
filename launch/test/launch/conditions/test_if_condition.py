@@ -14,8 +14,10 @@
 
 """Tests for the IfCondition condition class."""
 
+from launch import LaunchContext
 from launch.conditions import IfCondition
 from launch.conditions import InvalidConditionExpressionError
+from launch.substitutions import LaunchConfiguration
 from launch.substitutions import TextSubstitution
 
 import pytest
@@ -48,3 +50,12 @@ def test_if_condition():
 
     with pytest.raises(InvalidConditionExpressionError):
         IfCondition([TextSubstitution(text='typo')]).evaluate(lc)
+
+
+def test_if_condition_invalid_expression_message():
+    """Test that the error describes the substitutions of an invalid expression."""
+    context = LaunchContext()
+    context.launch_configurations['use_sim'] = 'maybe'
+    with pytest.raises(InvalidConditionExpressionError) as excinfo:
+        IfCondition(LaunchConfiguration('use_sim')).evaluate(context)
+    assert "got 'maybe', expanded from 'LaunchConfig('use_sim')'" in str(excinfo.value)
