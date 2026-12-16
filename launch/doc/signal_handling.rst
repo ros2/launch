@@ -73,6 +73,11 @@ Each :class:`launch.actions.ExecuteLocal` action (the base class of :class:`laun
 - a timer is started to send ``SIGKILL`` after ``sigterm_timeout + sigkill_timeout`` seconds (10 by default)
 - ``SIGINT`` is sent to the process, unless the shutdown was caused by ``SIGINT`` and ``launch`` is running interactively
 
+.. figure:: images/shutdown_sequence.png
+   :alt: Timeline showing SIGINT at shutdown, SIGTERM after sigterm_timeout and SIGKILL after sigterm_timeout plus sigkill_timeout
+
+   Shutdown sequence of a process with the default timeouts.
+
 ``sigterm_timeout`` and ``sigkill_timeout`` can be set on each action, or for all actions with the launch configurations of the same names.
 
 The rule for whether or not to send ``SIGINT`` is ``send_sigint = not due_to_sigint or context.noninteractive``, which works out to:

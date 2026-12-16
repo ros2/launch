@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING
 from .process_targeted_event import ProcessTargetedEvent
 
 if TYPE_CHECKING:
-    from ...actions import ExecuteLocal  # noqa: F401
+    import launch.actions  # noqa: F401
 
 
 class ShutdownProcess(ProcessTargetedEvent):
@@ -36,6 +36,8 @@ class ShutdownProcess(ProcessTargetedEvent):
 
     name = 'launch.events.process.ShutdownProcess'
 
-    def __init__(self, *, process_matcher: Callable[['ExecuteLocal'], bool]) -> None:
+    def __init__(
+        self, *, process_matcher: Callable[['launch.actions.ExecuteLocal'], bool]
+    ) -> None:
         """Create a ShutdownProcess event."""
         super().__init__(process_matcher=process_matcher)

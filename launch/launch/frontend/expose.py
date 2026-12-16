@@ -28,14 +28,15 @@ from ..some_substitutions_type import SomeSubstitutionsType
 from ..substitution import Substitution
 
 if TYPE_CHECKING:
-    from .entity import Entity  # noqa: F401
-    from .parser import Parser  # noqa: F401
+    import launch.frontend  # noqa: F401
 
 action_parse_methods: Dict[str, Any] = {}
 substitution_parse_methods: Dict[str, Any] = {}
 
 
-def instantiate_action(entity: 'Entity', parser: 'Parser') -> Action:
+def instantiate_action(
+    entity: 'launch.frontend.Entity', parser: 'launch.frontend.Parser'
+) -> Action:
     """Call the registered parsing method for the `Entity`."""
     if entity.type_name not in action_parse_methods:
         raise RuntimeError('Unrecognized entity of the type: {}'.format(entity.type_name))
