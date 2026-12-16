@@ -484,7 +484,10 @@ class ExecuteLocal(Action):
             actions=[
                 OpaqueFunction(
                     function=printer,
-                    args=(base_msg.format('{}', '{}', 'SIGTERM', 'SIGKILL'), sigkill_timeout)
+                    args=(
+                        base_msg.format('{}', '{}', 'SIGTERM', 'SIGKILL'),
+                        self.__sigkill_timeout,
+                    )
                 ),
                 EmitEvent(event=SignalProcess(
                     signal_number='SIGKILL',

@@ -14,6 +14,7 @@
 
 """Tests for the ExecuteProcess Action."""
 
+import logging
 import os
 import platform
 import signal
@@ -29,6 +30,7 @@ from launch.actions.opaque_function import OpaqueFunction
 from launch.actions.register_event_handler import RegisterEventHandler
 from launch.actions.shutdown_action import Shutdown
 from launch.actions.timer_action import TimerAction
+from launch.event_handlers.on_process_io import OnProcessIO
 from launch.event_handlers.on_process_start import OnProcessStart
 from launch.events.shutdown import Shutdown as ShutdownEvent
 from launch.substitutions.launch_configuration import LaunchConfiguration
@@ -318,3 +320,47 @@ def test_execute_process_prefix_filter_override_in_launch_file():
     test_process.execute(lc)
     assert 'echo' in test_process.process_details['cmd'] and \
         'time' not in test_process.process_details['cmd']
+
+
+@pytest.mark.skipif(platform.system() == 'Windows', reason='SIGTERM cannot be ignored on Windows')
+def test_execute_process_shutdown_escalation_messages():
+    """Test that each escalation message reports the timeout of its own step."""
+    process_action = ExecuteProcess(
+        cmd=[sys.executable, '-c',
+             'import signal, time\n'
+             'signal.signal(signal.SIGINT, signal.SIG_IGN)\n'
+             'signal.signal(signal.SIGTERM, signal.SIG_IGN)\n'
+             'print("ready", flush=True)\n'
+             'time.sleep(30)'],
+        sigterm_timeout='0.5',
+        sigkill_timeout='0.25',
+    )
+    messages = []
+
+    class Handler(logging.Handler):
+
+        def emit(self, record):
+            messages.append(record.getMessage())
+
+    handler = Handler()
+
+    def on_start(event, context):
+        # The escalation messages are logged with the logger of the process.
+        logging.getLogger(event.process_name).addHandler(handler)
+
+    ld = LaunchDescription([
+        process_action,
+        RegisterEventHandler(event_handler=OnProcessStart(
+            target_action=process_action, on_start=on_start)),
+        RegisterEventHandler(event_handler=OnProcessIO(
+            target_action=process_action,
+            on_stdout=lambda event: EmitEvent(event=ShutdownEvent(reason='test')),
+        )),
+    ])
+    ls = LaunchService()
+    ls.include_launch_description(ld)
+    assert 0 == ls.run()
+    escalations = [m for m in messages if 'failed to terminate' in m]
+    assert len(escalations) == 2
+    assert "'0.5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'" in escalations[0]
+    assert "'0.25' seconds after receiving 'SIGTERM', escalating to 'SIGKILL'" in escalations[1]

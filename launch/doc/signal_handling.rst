@@ -79,6 +79,10 @@ Each :class:`launch.actions.ExecuteLocal` action (the base class of :class:`laun
    Shutdown sequence of a process with the default timeouts.
 
 ``sigterm_timeout`` and ``sigkill_timeout`` can be set on each action, or for all actions with the launch configurations of the same names.
+Each escalation is logged as an error with the time waited since the previous signal, for example::
+
+   [ERROR] [my_process-1]: process[my_process-1] failed to terminate '5' seconds after receiving 'SIGINT', escalating to 'SIGTERM'
+   [ERROR] [my_process-1]: process[my_process-1] failed to terminate '5' seconds after receiving 'SIGTERM', escalating to 'SIGKILL'
 
 The rule for whether or not to send ``SIGINT`` is ``send_sigint = not due_to_sigint or context.noninteractive``, which works out to:
 
