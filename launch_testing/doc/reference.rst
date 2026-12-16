@@ -94,6 +94,7 @@ Actions and event handlers
      - A process that runs until ``launch`` shuts down.
 
 ``GTest`` and ``PyTest`` are ``ExecuteProcess`` actions that run a test as one of the processes, and send it SIGINT after ``timeout`` seconds.
+If the test is still running ``kill_timeout`` seconds later (5 by default), it gets SIGTERM.
 
 Test arguments
 --------------
