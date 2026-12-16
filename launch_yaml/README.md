@@ -2,6 +2,8 @@
 
 This package provides an abstraction of the YAML tree.
 
+See the [launch_yaml documentation](https://docs.ros.org/en/rolling/p/launch_yaml/) for how to write YAML launch files and the list of entities and their keys.
+
 ## YAML front-end mapping rules
 
 ### Accessing yaml attributes
@@ -25,10 +27,12 @@ e.get_attr('value3', data_type=float) == 2.0
 By default, `get_attr` returns an string and it does type checking. The following code will raise a `TypeError`:
 
 ```python
-e.get_attr('value1', data_type=int)
-e.get_attr('value2', data_type=float)
 e.get_attr('value3')
+e.get_attr('value1', data_type=int, can_be_str=False)
 ```
+
+Strings are accepted for any `data_type` unless `can_be_str=False` is passed, so `e.get_attr('value1', data_type=int)` returns `'2'`.
+An integer is accepted where a float is expected, so `e.get_attr('value2', data_type=float)` returns `2.0`.
 
 Allowed types are:
     - scalar types: `str, int, float, bool`
@@ -68,9 +72,9 @@ executable:
     cmd: ls
     env:
         - name: a
-        - value: '100'
+          value: '100'
         - name: b
-        - value: 'stuff'
+          value: 'stuff'
 ```
 
 The `env` children could be accessed doing:
@@ -118,9 +122,9 @@ group:
 e.children
 ```
 
-It returns a list of launch_xml.Entity wrapping each of the xml children.
-In the example, the list has two `Entity` objects wrapping each of the `executable` tags.
+It returns a list of launch_yaml.Entity wrapping each of the children.
+In the example, the list has two `Entity` objects wrapping each of the `executable` entities.
 
 ## Built-in substitutions
 
-See [this](https://github.com/ros2/design/blob/d3a35d7ea201721892993e85e28a5a223cdaa001/articles/151_roslaunch_xml.md) document.
+See the [launch reference](https://docs.ros.org/en/rolling/p/launch/user_docs/reference.html).
