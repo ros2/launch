@@ -215,7 +215,8 @@ class IncludeLaunchDescription(Action):
         self._set_launch_file_location_locals(context)
 
         # Do best effort checking to see if non-optional, non-default declared arguments
-        # are being satisfied.
+        # are being satisfied.  Also warn when a parent configuration would silently
+        # override a default declared by the included launch description.
         my_argument_names = [
             perform_substitutions(context, normalize_to_list_of_substitutions(arg_name))
             for arg_name, arg_value in self.launch_arguments
@@ -228,7 +229,7 @@ class IncludeLaunchDescription(Action):
                 exc.add_note(f'while executing {self.describe()}')  # type: ignore
             raise
         for argument, ild_actions in declared_launch_arguments:
-            if argument._conditionally_included or argument.default_value is not None:
+            if argument._conditionally_included:
                 continue
             argument_names = my_argument_names
             if ild_actions is not None:
@@ -236,6 +237,19 @@ class IncludeLaunchDescription(Action):
                     names = ild_action._try_get_arguments_names_without_context()
                     if names:
                         argument_names.extend(names)
+            if argument.default_value is not None:
+                if (
+                    argument.name not in argument_names
+                    and argument.name in context.launch_configurations
+                ):
+                    self.__logger.warning(
+                        "Included launch description declares argument '%s' with a default, "
+                        'but the parent launch configuration already sets it; the included '
+                        'default will be ignored. Pass the argument explicitly or scope the '
+                        'include to avoid the implicit override.',
+                        argument.name,
+                    )
+                continue
             if argument.name not in argument_names:
                 raise RuntimeError(
                     "Included launch description missing required argument '{}' "
