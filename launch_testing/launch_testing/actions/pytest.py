@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Module for the GTest action."""
+"""Module for the PyTest action."""
 
 import sys
 
@@ -33,11 +33,11 @@ class PyTest(Test):
         """
         Create a PyTest test action.
 
-        timeout argument is passed to :class:`launch_testing.Test`.
-        The other arguments are passed to :class:`launch.ExecuteProcess`, so
+        The ``timeout`` argument is passed to :class:`launch_testing.actions.test.Test`.
+        The other arguments are passed to :class:`launch.actions.ExecuteProcess`, so
         see the documentation for the class for additional details.
 
-        :param: path to the test to be executed.
+        :param path: path to the test to be executed.
         """
         cmd = [sys.executable, '-m', 'pytest', path]
         super().__init__(cmd=cmd, **kwargs)

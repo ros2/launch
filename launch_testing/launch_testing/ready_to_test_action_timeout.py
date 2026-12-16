@@ -15,12 +15,11 @@
 
 def ready_to_test_action_timeout(timeout):
     """
-    Decorate a test launch description in a way that it adds ReadyToTest action timeout.
+    Decorate a test launch description to change how long to wait for the ReadyToTest action.
 
-    attribute to the function being decorated.
+    By default, launch_test waits 15 seconds.
 
-    :param: timeout Duration for which the ReadyToTest action waits for processes to start up
-
+    :param timeout: Time in seconds to wait for the ReadyToTest action to run.
     """
 
     def _decorator(func):
