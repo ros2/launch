@@ -112,6 +112,7 @@ Process helpers
 
 All the helpers are in :mod:`launch_pytest.tools.process`, and also in :mod:`launch_pytest.tools`.
 Their first two arguments are the launch context and the :class:`launch.actions.ExecuteProcess` action, and all accept a ``timeout`` in seconds.
+Without a ``timeout`` they wait as long as it takes.
 
 .. list-table::
    :header-rows: 1
@@ -133,11 +134,13 @@ Their first two arguments are the launch context and the :class:`launch.actions.
      - The function returns ``True`` for stderr.
    * - ``assert_output``
      - ``assert_output_sync``
-     - The function doesn't raise for stdout.
+     - The function doesn't fail for stdout.
    * - ``assert_stderr``
      - ``assert_stderr_sync``
-     - The function doesn't raise for stderr.
+     - The function doesn't fail for stderr.
 
 The ``wait_*`` helpers return ``True`` on success and ``False`` on timeout.
-The ``assert_*`` helpers return nothing on success, and raise the last ``AssertionError`` on timeout.
+``wait_for_start`` and ``wait_for_exit`` return ``True`` right away if the process has already started or exited.
+For the ``assert_*`` helpers, the function fails when it raises ``AssertionError`` or returns ``False``.
+They return nothing on success, and raise an ``AssertionError`` on timeout.
 The output helpers need ``cached_output=True`` on the process.

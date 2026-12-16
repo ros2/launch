@@ -64,7 +64,7 @@ There are three parts:
   The code before ``yield`` runs while the process is running.
   The code after ``yield`` runs once launch has been shut down, when the exit code is known.
 
-:func:`~launch_pytest.tools.process.assert_output_sync` waits until ``validate_output`` stops raising ``AssertionError``, or until the timeout.
+:func:`~launch_pytest.tools.process.assert_output_sync` waits until ``validate_output`` stops raising ``AssertionError`` (or returning ``False``), or until the timeout.
 If the timeout expires, the last ``AssertionError`` makes the test fail.
 The ``launch_context`` argument is a fixture that the plugin provides.
 

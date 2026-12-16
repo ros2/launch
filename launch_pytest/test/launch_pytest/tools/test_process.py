@@ -76,3 +76,88 @@ def test_sync_process_tools(dut, launch_context):
     tools.assert_stderr_sync(
         launch_context, dut, check_stderr, timeout=10)
     assert tools.wait_for_exit_sync(launch_context, dut, timeout=10)
+
+
+DELAYED_SCRIPT = """\
+import sys
+import time
+
+time.sleep(1)
+print('hello', flush=True)
+print('world', file=sys.stderr, flush=True)
+"""
+
+
+@pytest.fixture
+def delayed_dut():
+    return launch.actions.ExecuteProcess(
+        cmd=[sys.executable, '-c', DELAYED_SCRIPT],
+        cached_output=True,
+    )
+
+
+@launch_pytest.fixture
+def delayed_launch_description(delayed_dut):
+    return launch.LaunchDescription([
+        delayed_dut,
+    ])
+
+
+@pytest.mark.launch(fixture=delayed_launch_description)
+async def test_async_tools_without_timeout(delayed_dut, launch_context):
+    assert await tools.wait_for_output(
+        launch_context, delayed_dut, lambda output: 'hello' in output)
+    assert await tools.wait_for_stderr(
+        launch_context, delayed_dut, lambda err: 'world' in err)
+    await tools.assert_output(
+        launch_context, delayed_dut, lambda output: 'hello' in output)
+    await tools.assert_stderr(
+        launch_context, delayed_dut, lambda err: 'world' in err)
+
+
+@pytest.mark.launch(fixture=delayed_launch_description)
+def test_sync_tools_without_timeout(delayed_dut, launch_context):
+    assert tools.wait_for_output_sync(
+        launch_context, delayed_dut, lambda output: 'hello' in output)
+    assert tools.wait_for_stderr_sync(
+        launch_context, delayed_dut, lambda err: 'world' in err)
+    tools.assert_output_sync(
+        launch_context, delayed_dut, lambda output: 'hello' in output)
+    tools.assert_stderr_sync(
+        launch_context, delayed_dut, lambda err: 'world' in err)
+
+
+@pytest.mark.launch(fixture=launch_description)
+async def test_async_assert_tools_fail_when_validate_returns_false(dut, launch_context):
+    with pytest.raises(AssertionError):
+        await tools.assert_output(
+            launch_context, dut, lambda output: 'never printed' in output, timeout=1)
+    with pytest.raises(AssertionError):
+        await tools.assert_stderr(
+            launch_context, dut, lambda err: 'never printed' in err, timeout=1)
+
+
+@pytest.mark.launch(fixture=launch_description)
+def test_sync_assert_tools_fail_when_validate_returns_false(dut, launch_context):
+    with pytest.raises(AssertionError):
+        tools.assert_output_sync(
+            launch_context, dut, lambda output: 'never printed' in output, timeout=1)
+    with pytest.raises(AssertionError):
+        tools.assert_stderr_sync(
+            launch_context, dut, lambda err: 'never printed' in err, timeout=1)
+
+
+@pytest.mark.launch(fixture=delayed_launch_description)
+async def test_async_wait_for_start_and_exit_after_they_happened(delayed_dut, launch_context):
+    assert await tools.wait_for_exit(launch_context, delayed_dut, timeout=10)
+    # Both already happened, so they must return True right away.
+    assert await tools.wait_for_start(launch_context, delayed_dut, timeout=1)
+    assert await tools.wait_for_exit(launch_context, delayed_dut, timeout=1)
+
+
+@pytest.mark.launch(fixture=delayed_launch_description)
+def test_sync_wait_for_start_and_exit_after_they_happened(delayed_dut, launch_context):
+    assert tools.wait_for_exit_sync(launch_context, delayed_dut, timeout=10)
+    # Both already happened, so they must return True right away.
+    assert tools.wait_for_start_sync(launch_context, delayed_dut, timeout=1)
+    assert tools.wait_for_exit_sync(launch_context, delayed_dut, timeout=1)
