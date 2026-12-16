@@ -103,7 +103,7 @@ class EqualsSubstitution(Substitution):
               ) -> Tuple[Type['EqualsSubstitution'], Dict[str, Any]]:
         """Parse `EqualsSubstitution` substitution."""
         if len(data) != 2:
-            raise TypeError('and substitution expects 2 arguments')
+            raise TypeError(f'{cls.__name__} expects 2 arguments')
         # The frontend parses an empty argument, like '', into an empty list.
         # Pass it on as an empty string, so __init__ doesn't turn it into '[]'.
         left, right = ('' if isinstance(arg, Sequence) and len(arg) == 0 else arg for arg in data)
