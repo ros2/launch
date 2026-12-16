@@ -14,6 +14,7 @@
 
 """Module for the ReplaceEnvironmentVariables action."""
 
+from typing import Any
 from typing import List
 from typing import Mapping
 from typing import Text
@@ -45,10 +46,10 @@ class ReplaceEnvironmentVariables(Action):
 
     @classmethod
     def parse(
-        cls,
+        cls: type['ReplaceEnvironmentVariables'],
         entity: Entity,
         parser: Parser
-    ):
+    ) -> tuple[type['ReplaceEnvironmentVariables'], dict[str, Any]]:
         """Return the `ReplaceEnvironmentVariables` action and kwargs for constructing it."""
         _, kwargs = super().parse(entity, parser)
         env = entity.get_attr('env', data_type=List[Entity], optional=True)
@@ -63,11 +64,11 @@ class ReplaceEnvironmentVariables(Action):
         return cls, kwargs
 
     @property
-    def environment(self):
+    def environment(self) -> Mapping[Text, Text]:
         """Getter for environment."""
         return self.__environment
 
-    def execute(self, context: LaunchContext):
+    def execute(self, context: LaunchContext) -> None:
         """Execute the action."""
         evaluated_environment = {}
         for k, v in self.__environment.items():
