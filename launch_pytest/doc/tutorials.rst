@@ -75,7 +75,7 @@ They all share one launch, because the launch fixture has ``scope='module'``, an
        print('\n'.join(events))
 
 The plugin moves the shutdown tests after the other tests of the same launch fixture.
-Generator tests appear twice in the list, once for each part:
+Generator tests appear twice in the list, once for each part, and the second part has ``[shutdown_test]`` added to its name:
 
 .. code-block:: console
 
@@ -86,9 +86,9 @@ Generator tests appear twice in the list, once for each part:
    test_kinds.py::test_generator PASSED                                     [ 37%]
    test_kinds.py::test_async_generator PASSED                               [ 50%]
    test_kinds.py::test_after_shutdown PASSED                                [ 62%]
-   test_kinds.py::test_generator PASSED                                     [ 62%]
-   test_kinds.py::test_async_generator PASSED                               [ 62%]
-   test_kinds.py::test_print_order PASSED                                   [ 75%]
+   test_kinds.py::test_generator[shutdown_test] PASSED                      [ 75%]
+   test_kinds.py::test_async_generator[shutdown_test] PASSED                [ 87%]
+   test_kinds.py::test_print_order PASSED                                   [100%]
 
 With ``-s``, ``test_print_order`` shows the order:
 

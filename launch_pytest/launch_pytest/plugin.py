@@ -213,8 +213,10 @@ def generate_test_items(collector, name, obj, fixturename, *, is_shutdown, needs
         # Mark shutdown tests correctly
         item._launch_pytest_is_shutdown = is_shutdown
         if is_shutdown and needs_renaming:
-            # rename the items, to differentiate them from the normal test stage
+            # rename the items, to differentiate them from the normal test stage.
+            # pytest computes the node id when the item is created, so update it too.
             item.name = f'{item.name}[shutdown_test]'
+            item._nodeid = f'{item.nodeid}[shutdown_test]'
     return items
 
 

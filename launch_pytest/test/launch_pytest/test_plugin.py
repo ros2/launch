@@ -330,3 +330,38 @@ def test_examples(testdir):
     shutil.copytree(examples_dir / 'executables', Path(testdir.tmpdir) / 'executables')
     result = testdir.runpytest()
     result.assert_outcomes(passed=22)
+
+
+def test_shutdown_items_of_generators_have_their_own_node_id(testdir):
+    testdir.makepyfile(test_module="""\
+import launch
+import launch_pytest
+import launch_testing
+import pytest
+
+@launch_pytest.fixture(scope='module')
+def launch_description():
+    return launch.LaunchDescription([
+        launch_testing.util.KeepAliveProc(),
+        launch_pytest.actions.ReadyToTest(),
+    ])
+
+@pytest.mark.launch(fixture=launch_description)
+def test_generator():
+    yield
+
+@pytest.mark.launch(fixture=launch_description)
+async def test_async_generator():
+    yield
+""")
+    result = testdir.runpytest('-v', '--junitxml=report.xml')
+    result.assert_outcomes(passed=4)
+    result.stdout.fnmatch_lines([
+        'test_module.py::test_generator PASSED*',
+        'test_module.py::test_async_generator PASSED*',
+        'test_module.py::test_generator[[]shutdown_test[]] PASSED*',
+        'test_module.py::test_async_generator[[]shutdown_test[]] PASSED*',
+    ])
+    report = (testdir.tmpdir / 'report.xml').read()
+    assert 'name="test_generator[shutdown_test]"' in report
+    assert 'name="test_async_generator[shutdown_test]"' in report
