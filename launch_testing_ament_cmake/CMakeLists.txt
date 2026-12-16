@@ -29,4 +29,23 @@ if(BUILD_TESTING)
     "${LAUNCH_TESTING_INSTALL_PREFIX}/share/launch_testing/examples/args_launch_test.py"
     ARGS "dut_arg:=--anything"
   )
+
+  # ament_add_test() arguments can come after ARGS and LABELS
+  add_launch_test(
+    test/test_forwarded_args.py
+    TARGET test_forwarded_args_after_args
+    ARGS "name:=Alice"
+    ENV GREETING=Hola
+  )
+  add_launch_test(
+    test/test_forwarded_args.py
+    TARGET test_forwarded_args_after_labels
+    ARGS "name:=Alice"
+    LABELS "launch_test;forwarded_args"
+    ENV GREETING=Hola
+  )
+  get_test_property(test_forwarded_args_after_labels LABELS _labels)
+  if(NOT _labels STREQUAL "launch_test;forwarded_args")
+    message(FATAL_ERROR "Unexpected labels for test_forwarded_args_after_labels: ${_labels}")
+  endif()
 endif()

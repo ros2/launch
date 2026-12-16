@@ -74,7 +74,7 @@ The ones useful for launch tests are:
    * - ``SKIP_RETURN_CODE <code>``
      - Exit code that CTest reports as skipped.
 
-``ARGS`` and ``LABELS`` take a list of values, so write them after the other arguments.
+``add_launch_test()`` forwards these arguments to ``ament_add_test()``, and they can be written in any order, also after ``ARGS`` and ``LABELS``.
 
 The test command
 ----------------

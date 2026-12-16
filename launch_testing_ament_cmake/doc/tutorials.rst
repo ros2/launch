@@ -74,8 +74,7 @@ Register it with two launch arguments, an environment variable and its own name:
 - ``TARGET`` names the test, and its result files.
   It is needed to register the same file more than once: two tests with the same name stop the CMake configuration with ``add_test given test NAME "test_test_greeter_args.py" which already exists``.
 
-Write ``ARGS`` and ``LABELS`` after the other arguments.
-They take a list of values, so everything that follows them is added to that list.
+The arguments can be written in any order.
 
 ``ctest -V -R greeter_alice`` shows the command that runs the test, with the environment that ``run_test.py`` adds before it runs ``launch_testing``:
 

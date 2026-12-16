@@ -49,10 +49,12 @@
 
 
 macro(parse_launch_test_arguments namespace filename)
+  # The ament_add_test() keywords are parsed too, so that they can be written
+  # after ARGS or LABELS without being added to those lists.
   cmake_parse_arguments(${namespace}
-    ""
-    "TARGET;TIMEOUT;PYTHON_EXECUTABLE;RUNNER_MODULE"
-    "ARGS;LABELS"
+    "GENERATE_RESULT_FOR_RETURN_CODE_ZERO;SKIP_TEST"
+    "TARGET;TIMEOUT;PYTHON_EXECUTABLE;RUNNER_MODULE;RUNNER;SKIP_RETURN_CODE;WORKING_DIRECTORY"
+    "ARGS;LABELS;ENV;APPEND_ENV;APPEND_LIBRARY_DIRS"
     ${ARGN})
 
   if(NOT ${namespace}_TIMEOUT)
@@ -93,6 +95,20 @@ macro(parse_launch_test_arguments namespace filename)
   if(NOT ${namespace}_RUNNER_MODULE)
     set(${namespace}_RUNNER_MODULE "launch_testing.launch_test")
   endif()
+
+  # Arguments forwarded to ament_add_test()
+  set(${namespace}_AMENT_ADD_TEST_ARGS
+    ENV PYTHONDONTWRITEBYTECODE=1 ${${namespace}_ENV})
+  foreach(_option GENERATE_RESULT_FOR_RETURN_CODE_ZERO SKIP_TEST)
+    if(${namespace}_${_option})
+      list(APPEND ${namespace}_AMENT_ADD_TEST_ARGS ${_option})
+    endif()
+  endforeach()
+  foreach(_keyword RUNNER SKIP_RETURN_CODE WORKING_DIRECTORY APPEND_ENV APPEND_LIBRARY_DIRS)
+    if(DEFINED ${namespace}_${_keyword})
+      list(APPEND ${namespace}_AMENT_ADD_TEST_ARGS ${_keyword} ${${namespace}_${_keyword}})
+    endif()
+  endforeach()
 endmacro()
 
 
@@ -113,6 +129,10 @@ endmacro()
 # :type LABELS: string
 # :param ARGS: Launch arguments to pass to the launch test
 # :type ARGS: string
+#
+# The ament_add_test() arguments ENV, APPEND_ENV, APPEND_LIBRARY_DIRS,
+# WORKING_DIRECTORY, RUNNER, SKIP_RETURN_CODE, SKIP_TEST and
+# GENERATE_RESULT_FOR_RETURN_CODE_ZERO are forwarded to it, in any order.
 function(add_launch_test filename)
   # Convert filename to CMake path before calling macro to
   # avoid problems with backslashes in the filename string.
@@ -135,8 +155,8 @@ function(add_launch_test filename)
     COMMAND ${cmd}
     OUTPUT_FILE "${CMAKE_BINARY_DIR}/launch_test/${_launch_test_TARGET}.txt"
     RESULT_FILE "${_launch_test_RESULT_FILE}"
-    ENV PYTHONDONTWRITEBYTECODE=1
     TIMEOUT "${_launch_test_TIMEOUT}"
+    ${_launch_test_AMENT_ADD_TEST_ARGS}
     ${_launch_test_UNPARSED_ARGUMENTS}
   )
   set_tests_properties(
