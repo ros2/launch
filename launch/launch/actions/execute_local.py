@@ -28,7 +28,6 @@ from typing import Dict
 from typing import List
 from typing import Optional
 from typing import Text
-from typing import Tuple  # noqa: F401
 from typing import Union
 
 import launch.logging
@@ -206,7 +205,7 @@ class ExecuteLocal(Action):
         tmp_output: SomeSubstitutionsType = os.environ.get(
                 'OVERRIDE_LAUNCH_PROCESS_OUTPUT', output
                 )
-        self.__output: Union[dict, List[Substitution]]
+        self.__output: SomeSubstitutionsType
         if not isinstance(tmp_output, dict):
             self.__output = normalize_to_list_of_substitutions(tmp_output)
         else:
@@ -261,12 +260,12 @@ class ExecuteLocal(Action):
         return self.__sigterm_timeout
 
     @property
-    def output(self):
+    def output(self) -> SomeSubstitutionsType:
         """Getter for output."""
         return self.__output
 
     @property
-    def process_details(self):
+    def process_details(self) -> dict[str, Any] | None:
         """Getter for the process details, e.g. name, pid, cmd, etc., or None if not started."""
         return self.__process_event_args
 
@@ -404,7 +403,7 @@ class ExecuteLocal(Action):
             if last_line is not None:
                 buffer.write(last_line)
 
-    def __flush_buffers(self, event, context):
+    def __flush_buffers(self, event, context) -> None:
         line = self.__stdout_buffer.getvalue()
         if line != '':
             self.__stdout_logger.info(
@@ -446,7 +445,7 @@ class ExecuteLocal(Action):
             )
         buffer.seek(new_cursor)
 
-    def __flush_cached_buffers(self, event, context):
+    def __flush_cached_buffers(self, event, context) -> None:
         for line in self.__stdout_buffer:
             self.__stdout_logger.info(
                 self.__output_format.format(line=line, this=self)
@@ -793,7 +792,10 @@ class ExecuteLocal(Action):
             if not isinstance(self.__output, dict):
                 self.__stdout_logger, self.__stderr_logger = \
                     launch.logging.get_output_loggers(
-                            name, perform_substitutions(context, self.__output)
+                            name, perform_substitutions(
+                                context,
+                                cast(list[Substitution], self.__output)
+                                )
                             )
             else:
                 self.__stdout_logger, self.__stderr_logger = \

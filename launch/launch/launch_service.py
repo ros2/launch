@@ -155,15 +155,8 @@ class LaunchService:
                 [f for f in self.__context._completion_futures if not f.done()]
         return len(self.__context._completion_futures)
 
-    def _is_idle(self) -> bool:
-        number_of_entity_future_pairs = self._prune_and_count_entity_future_pairs()
-        number_of_entity_future_pairs += self._prune_and_count_context_completion_futures()
-        return (number_of_entity_future_pairs == 0 and
-                self.__context._event_queue.empty() and
-                len(self._active_background_tasks()) == 0)
-
-    def _active_background_tasks(self) -> List['asyncio.Task[Any]']:
-        """Return the unfinished tasks on the event loop that this service does not own."""
+    def _get_active_background_tasks(self) -> List['asyncio.Task[object]']:
+        """Return the unfinished tasks on the run loop, other than the service's own."""
         if self.event_loop is None:
             return []
         tasks_to_ignore = {self.__this_task, self.__process_one_event_task}
@@ -171,6 +164,13 @@ class LaunchService:
             task for task in asyncio.all_tasks(self.event_loop)
             if task not in tasks_to_ignore and not task.done()
         ]
+
+    def _is_idle(self) -> bool:
+        number_of_entity_future_pairs = self._prune_and_count_entity_future_pairs()
+        number_of_entity_future_pairs += self._prune_and_count_context_completion_futures()
+        return (number_of_entity_future_pairs == 0 and
+                self.__context._event_queue.empty() and
+                len(self._get_active_background_tasks()) == 0)
 
     @contextlib.contextmanager
     def _prepare_run_loop(
@@ -325,9 +325,13 @@ class LaunchService:
                     # Collect futures to wait on
                     # We only need to wait on futures if there are no events to wait on
                     entity_futures = []
+                    background_tasks: List['asyncio.Task[object]'] = []
                     if self.__context._event_queue.empty():
                         entity_futures = [pair[1] for pair in self._entity_future_pairs]
                         entity_futures.extend(self.__context._completion_futures)
+                        # _is_idle() also waits for other tasks on the loop, so wake up when
+                        # one of them finishes; otherwise nothing may wake this loop again.
+                        background_tasks = self._get_active_background_tasks()
 
                     # If the current task is done, create a new task to process any events
                     # in the queue
@@ -338,17 +342,8 @@ class LaunchService:
                     # Add the process event task to the list of awaitables
                     entity_futures.append(process_one_event_task)
 
-                    # A background task keeps the service from being idle, so the end of
-                    # one has to wake this loop: it may be the last work left, and it may
-                    # finish without emitting an event or completing a tracked future.
-                    background_tasks = {
-                        task for task in self._active_background_tasks()
-                        if task not in entity_futures
-                    }
-                    awaitables: List['asyncio.Future[Any]'] = [
-                        *entity_futures, *background_tasks]
-
-                    # Wait on events, futures and background tasks
+                    # Wait on events and futures
+                    awaitables: List['asyncio.Future[Any]'] = [*entity_futures, *background_tasks]
                     completed_tasks, _ = await asyncio.wait(
                         awaitables,
                         return_when=asyncio.FIRST_COMPLETED
@@ -357,7 +352,7 @@ class LaunchService:
                     exception_to_raise = None
                     for task in completed_tasks:
                         if task in background_tasks:
-                            # Only observed for its completion; its owner handles its result.
+                            # Not ours: leave its result to whoever owns it.
                             continue
                         exc = task.exception()
                         if exc is None:
