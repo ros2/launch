@@ -330,3 +330,27 @@ def test_examples(testdir):
     shutil.copytree(examples_dir / 'executables', Path(testdir.tmpdir) / 'executables')
     result = testdir.runpytest()
     result.assert_outcomes(passed=22)
+
+
+def test_event_loop_fixture_does_not_use_deprecated_asyncio_api(testdir):
+    testdir.makepyfile("""\
+import launch
+import launch_pytest
+import launch_testing
+import pytest
+
+@launch_pytest.fixture
+def launch_description():
+    return launch.LaunchDescription([
+        launch_testing.util.KeepAliveProc(),
+        launch_pytest.actions.ReadyToTest(),
+    ])
+
+@pytest.mark.launch(fixture=launch_description)
+def test_case():
+    assert True
+""")
+    result = testdir.runpytest('-W', 'always::DeprecationWarning')
+    result.assert_outcomes(passed=1)
+    # The event loop policy API is deprecated since Python 3.14.
+    assert 'event_loop_policy' not in result.stdout.str()
