@@ -46,7 +46,15 @@ class Test(ExecuteProcess):
         see the documentation for the class for additional details.
 
         :param timeout: the test is stopped with SIGINT after this many seconds.
+        :param kill_timeout: if the test is still running this many seconds after SIGINT,
+            it is sent SIGTERM.
+            It sets ``sigterm_timeout`` of :class:`launch.actions.ExecuteProcess`, unless
+            ``sigterm_timeout`` is also given.
         """
+        if 'sigterm_timeout' not in kwargs:
+            if isinstance(kill_timeout, (int, float)):
+                kill_timeout = str(kill_timeout)
+            kwargs['sigterm_timeout'] = kill_timeout
         super().__init__(**kwargs)
         self.__timeout = timeout
         self.__timer = None
@@ -84,5 +92,5 @@ class Test(ExecuteProcess):
         context.register_event_handler(on_process_exit_event)
         if not actions:
             return [self.__timer]
-
-        return actions.append(self.__timer)
+        actions.append(self.__timer)
+        return actions
