@@ -26,7 +26,7 @@ from .launch_description_entity import LaunchDescriptionEntity
 from .some_entities_type import SomeEntitiesType
 
 if TYPE_CHECKING:
-    from .launch_context import LaunchContext  # noqa: F401
+    import launch  # noqa: F401
 
 
 class BaseEventHandler:
@@ -90,7 +90,7 @@ class BaseEventHandler:
             []
         )
 
-    def handle(self, event: Event, context: 'LaunchContext') -> Optional[SomeEntitiesType]:
+    def handle(self, event: Event, context: 'launch.LaunchContext') -> Optional[SomeEntitiesType]:
         """
         Handle the given event.
 
@@ -140,7 +140,7 @@ class EventHandler(BaseEventHandler):
                 actions.extend(self.entities)
         return (text, actions)
 
-    def handle(self, event: Event, context: 'LaunchContext') -> Optional[SomeEntitiesType]:
+    def handle(self, event: Event, context: 'launch.LaunchContext') -> Optional[SomeEntitiesType]:
         """Handle the given event."""
         super().handle(event, context)
         return self.entities

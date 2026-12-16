@@ -58,7 +58,7 @@ class Command(Substitution):
             `shlex.split` will be used on the result.
         :param on_stderr: specifies what to do when there is stderr output.
             Can be one of:
-            - 'fail': raises `SubstitutionFailere` when stderr output is detected.
+            - 'fail': raises `SubstitutionFailure` when stderr output is detected.
             - 'ignore': `stderr` output is ignored.
             - 'warn': The `stderr` output is ignored, but a warning is logged if detected.
             - 'capture': The `stderr` output will be captured, together with stdout.

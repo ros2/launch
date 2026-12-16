@@ -23,7 +23,7 @@ from typing import TYPE_CHECKING
 from ...event import Event
 
 if TYPE_CHECKING:
-    from ...actions import ExecuteProcess  # noqa: F401
+    import launch.actions  # noqa: F401
 
 
 class RunningProcessEvent(Event):
@@ -34,7 +34,7 @@ class RunningProcessEvent(Event):
     def __init__(
         self,
         *,
-        action: 'ExecuteProcess',
+        action: 'launch.actions.ExecuteProcess',
         name: Text,
         cmd: List[Text],
         cwd: Optional[Text],
@@ -59,12 +59,12 @@ class RunningProcessEvent(Event):
         self.__pid = pid
 
     @property
-    def action(self) -> 'ExecuteProcess':
+    def action(self) -> 'launch.actions.ExecuteProcess':
         """Getter for action."""
         return self.__action
 
     @property
-    def execute_process_action(self) -> 'ExecuteProcess':
+    def execute_process_action(self) -> 'launch.actions.ExecuteProcess':
         """Getter for execute_process_action."""
         return self.__action
 

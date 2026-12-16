@@ -28,8 +28,7 @@ from ..launch_context import LaunchContext
 from ..some_entities_type import SomeEntitiesType
 
 if TYPE_CHECKING:
-    from ..action import Action  # noqa: F401
-    from ..actions import ExecuteProcess  # noqa: F401
+    import launch  # noqa: F401
 
 
 class OnProcessStart(OnActionEventBase):
@@ -44,7 +43,7 @@ class OnProcessStart(OnActionEventBase):
         self,
         *,
         target_action:
-            Optional[Union[Callable[['Action'], bool], 'Action']] = None,
+            Optional[Union[Callable[['launch.Action'], bool], 'launch.Action']] = None,
         on_start:
             Union[
                 SomeEntitiesType,
@@ -52,7 +51,7 @@ class OnProcessStart(OnActionEventBase):
         **kwargs: Any
     ) -> None:
         """Create an OnProcessStart event handler."""
-        from ..actions import ExecuteProcess  # noqa: F811
+        from ..actions import ExecuteProcess
         on_start = cast(
             Union[
                 SomeEntitiesType,

@@ -24,7 +24,7 @@ from typing import Tuple
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .launch_context import LaunchContext  # noqa: F401
+    import launch  # noqa: F401
 
 
 class LaunchDescriptionEntity:
@@ -101,7 +101,9 @@ class LaunchDescriptionEntity:
         """
         return []
 
-    def visit(self, context: 'LaunchContext') -> Optional[Sequence['LaunchDescriptionEntity']]:
+    def visit(
+        self, context: 'launch.LaunchContext'
+    ) -> Optional[Sequence['LaunchDescriptionEntity']]:
         """
         Visit the entity.
 

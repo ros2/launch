@@ -36,7 +36,7 @@ from ..utilities import ensure_argument_type
 @expose_substitution('eval')
 class PythonExpression(Substitution):
     """
-    Substitution that can access contextual local variables.
+    Substitution that evaluates a Python expression and returns the result as a string.
 
     The expression may contain Substitutions, but must return something that can
     be converted to a string with `str()`.

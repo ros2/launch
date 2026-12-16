@@ -18,7 +18,7 @@ from typing import Text
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
-    from .launch_context import LaunchContext  # noqa: F401
+    import launch  # noqa: F401
 
 
 class Substitution:
@@ -34,7 +34,7 @@ class Substitution:
         return repr(self)
 
     # Note: LaunchContext is in a string here to break a circular import.
-    def perform(self, context: 'LaunchContext') -> Text:
+    def perform(self, context: 'launch.LaunchContext') -> Text:
         """
         Perform the substitution, given the launch context, and return it as a string.
 

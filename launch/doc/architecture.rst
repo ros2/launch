@@ -4,6 +4,11 @@ Architecture of ``launch``
 ``launch`` is designed to provide core features like describing actions (e.g. executing a process or including another launch description), generating events, introspecting launch descriptions, and executing launch descriptions.
 At the same time, it provides extension points so that the set of things that these core features can operate on, or integrate with, can be expanded with additional packages.
 
+.. figure:: images/architecture.png
+   :alt: Launch files are loaded into a launch description, which a launch service executes with an event loop
+
+   How the main pieces of ``launch`` fit together.
+
 Launch Entities and Launch Descriptions
 ---------------------------------------
 
@@ -47,7 +52,7 @@ This is a non-exhaustive list of actions that ``launch`` may provide:
 
 - :class:`launch.actions.SetLaunchConfiguration`
 
-  - This action will set a :class:`launch.LaunchConfiguration` to a specified value, creating it if it doesn't already exist.
+  - This action will set a :class:`launch.substitutions.LaunchConfiguration` to a specified value, creating it if it doesn't already exist.
   - These launch configurations can be accessed by any action via a substitution, but are scoped by default.
 
 - :class:`launch.actions.DeclareLaunchArgument`
@@ -89,19 +94,21 @@ This is a non-exhaustive list of actions that ``launch`` may provide:
 
   - This action will emit an :class:`launch.Event` based class, causing all registered event handlers that match it to be called.
 
-- :class:`launch.actions.LogInfo`:
+- :class:`launch.actions.LogInfo`
 
-  - This action will log a user defined message to the logger, other variants (e.g. ``LogWarn``) could also exist.
+  - This action will log a user defined message to the logger.
+  - :class:`launch.actions.LogDebug`, :class:`launch.actions.LogWarning` and :class:`launch.actions.LogError` log with other levels, and :class:`launch.actions.Log` takes the level as an argument.
 
-- :class:`launch.actions.RaiseError`
+- :class:`launch.actions.Shutdown`
 
-  - This action will stop execution of the launch system and provide a user defined error message.
+  - This action will shut down the launch system, giving an optional reason.
 
 - :class:`launch.actions.OpaqueFunction`
 
   - This action will execute a user defined function, the return value of which is used as additional launch entities, allowing a launch description to be generated dynamically at run time.
 
-More actions can always be defined via extension, and there may even be additional actions defined by ``launch`` itself, but they are more situational and would likely be built on top of the above actions anyways.
+More actions can always be defined via extension, and ``launch`` itself defines a few more situational ones, e.g. :class:`launch.actions.ForEach` or :class:`launch.actions.PushEnvironment`.
+See :doc:`reference` for the complete list, including the names used in XML and YAML launch files.
 
 Base Action
 ^^^^^^^^^^^
@@ -109,7 +116,7 @@ Base Action
 All actions need to inherit from the :class:`launch.Action` base class, so that some common interface is available to the launch system when interacting with actions defined by external packages.
 Since the base action class is a first class element in a launch description it also inherits from :class:`launch.LaunchDescriptionEntity`, which is the polymorphic type used when iterating over the elements in a launch description.
 
-Also, the base action has a few features common to all actions, such as some introspection utilities, and the ability to be associated with a single :class:`launch.Condition`, like the :class:`launch.IfCondition` class or the :class:`launch.UnlessCondition` class.
+Also, the base action has a few features common to all actions, such as some introspection utilities, and the ability to be associated with a single :class:`launch.Condition`, like the :class:`launch.conditions.IfCondition` class or the :class:`launch.conditions.UnlessCondition` class.
 
 The action configurations are supplied when the user uses an action and can be used to pass "arguments" to the action in order to influence its behavior, e.g. this is how you would pass the path to the executable in the execute process action.
 
@@ -124,8 +131,8 @@ It may carry information about that occurrence for use by event handlers.
 Events are the only entry point by which a :class:`launch.LaunchService` begins runtime visitation of entities.
 See :ref:`launch-service-execution-model` for details.
 
-Event handlers are represented by the :class:`launch.BaseEventHandler` base class.
-They define two main methods: :meth:`launch.BaseEventHandler.matches` and :meth:`launch.BaseEventHandler.handle`.
+Event handlers are represented by the :class:`launch.event_handler.BaseEventHandler` base class.
+They define two main methods: :meth:`launch.event_handler.BaseEventHandler.matches` and :meth:`launch.event_handler.BaseEventHandler.handle`.
 The ``matches()`` method receives the event and returns ``True`` if the handler should handle it.
 The ``handle()`` method receives the event and launch context, and may perform side effects or return entities for the launch service to visit.
 The base implementation of ``handle()`` stores the event in ``context.locals.event``, making it available to entities returned by the handler while they are visited.
@@ -143,7 +150,7 @@ Substitutions
 A substitution is something that cannot, or should not, be evaluated until it's time to execute the launch description that they are used in.
 There are many possible variations of a substitution, but here are some of the core ones implemented by ``launch`` (all of which inherit from :class:`launch.Substitution`):
 
-- :class:`launch.substitutions.Text`
+- :class:`launch.substitutions.TextSubstitution`
 
   - This substitution simply returns the given string when evaluated.
   - It is usually used to normalize literals by wrapping them into substitutions in the launch description so they can be concatenated with other substitutions (see :func:`launch.utilities.normalize_to_list_of_substitutions`).
@@ -179,6 +186,8 @@ There are many possible variations of a substitution, but here are some of the c
 - :class:`launch.substitutions.FindExecutable`
 
   - This substitution locates the full path to an executable on the PATH if it exists.
+
+``launch`` provides many more substitutions, e.g. :class:`launch.substitutions.Command`, :class:`launch.substitutions.PathJoinSubstitution` or :class:`launch.substitutions.EqualsSubstitution`; see :doc:`reference` for the complete list.
 
 The base substitution class provides some common introspection interfaces (which the specific derived substitutions may influence).
 
@@ -242,24 +251,10 @@ The launch service coordinates event processing and entity visitation as follows
 
 The flow can be summarized as:
 
-.. code-block:: text
+.. figure:: images/execution_model.png
+   :alt: Flow chart of the launch service event loop
 
-   event queue
-       |
-       v
-   event
-       |
-       v
-   matching event handlers
-       |
-       v
-   returned entities
-       |
-       v
-   depth-first visitation
-       |-- returned sub-entities -> visit immediately
-       |-- asynchronous future   -> track until complete
-       `-- emitted event         -> queue for later
+   The launch service event loop.
 
 Events emitted while handling an event or visiting its entities are queued.
 They are not processed recursively; the current depth-first entity traversal completes first.

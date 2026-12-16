@@ -19,7 +19,7 @@ from typing import TYPE_CHECKING
 from ..event import Event
 
 if TYPE_CHECKING:
-    from ..actions import TimerAction  # noqa: F401
+    import launch.actions  # noqa: F401
 
 
 class TimerEvent(Event):
@@ -27,11 +27,11 @@ class TimerEvent(Event):
 
     name = 'launch.events.TimerEvent'
 
-    def __init__(self, *, timer_action: 'TimerAction') -> None:
+    def __init__(self, *, timer_action: 'launch.actions.TimerAction') -> None:
         """Create a TimerEvent."""
         self.__timer_action = timer_action
 
     @property
-    def timer_action(self) -> 'TimerAction':
+    def timer_action(self) -> 'launch.actions.TimerAction':
         """Getter for timer_action."""
         return self.__timer_action

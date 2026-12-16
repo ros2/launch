@@ -26,7 +26,7 @@ from ..launch_context import LaunchContext
 from ..some_entities_type import SomeEntitiesType
 
 if TYPE_CHECKING:
-    from .. import Action  # noqa: F401
+    import launch  # noqa: F401
 
 
 class OnExecutionComplete(OnActionEventBase):
@@ -41,7 +41,7 @@ class OnExecutionComplete(OnActionEventBase):
         self,
         *,
         target_action:
-            Optional[Union[Callable[['Action'], bool], 'Action']] = None,
+            Optional[Union[Callable[['launch.Action'], bool], 'launch.Action']] = None,
         on_completion:
             Union[
                 SomeEntitiesType,
@@ -49,7 +49,7 @@ class OnExecutionComplete(OnActionEventBase):
         **kwargs: Any
     ) -> None:
         """Create an OnExecutionComplete event handler."""
-        from ..action import Action  # noqa: F811
+        from ..action import Action
         on_completion = cast(
             Union[
                 SomeEntitiesType,

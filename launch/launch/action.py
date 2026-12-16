@@ -32,8 +32,7 @@ from .launch_context import LaunchContext
 from .launch_description_entity import LaunchDescriptionEntity
 
 if TYPE_CHECKING:
-    from .frontend import Entity  # noqa: F401
-    from .frontend import Parser  # noqa: F401
+    import launch.frontend  # noqa: F401
 
 
 class Action(LaunchDescriptionEntity):
@@ -57,7 +56,7 @@ class Action(LaunchDescriptionEntity):
         self.__condition = condition
 
     @classmethod
-    def parse(cls, entity: 'Entity', parser: 'Parser'
+    def parse(cls, entity: 'launch.frontend.Entity', parser: 'launch.frontend.Parser'
               ) -> Tuple[Type[Self], Dict[str, Any]]:  # type: ignore
         """
         Return the `Action` action and kwargs for constructing it.

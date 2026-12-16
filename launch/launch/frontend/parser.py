@@ -43,7 +43,7 @@ from ..utilities.type_utils import StrSomeValueType
 from ..utilities.typing_file_path import FilePath
 
 if TYPE_CHECKING:
-    from ..launch_description import LaunchDescription
+    import launch  # noqa: F401
 
 
 class InvalidFrontendLaunchFileError(InvalidLaunchFileError):
@@ -120,10 +120,10 @@ class Parser:
         """Escape characters in strings."""
         return replace_escaped_characters(value)
 
-    def parse_description(self, entity: Entity) -> 'LaunchDescription':
+    def parse_description(self, entity: Entity) -> 'launch.LaunchDescription':
         """Parse a launch description."""
         # Avoid recursive import
-        from ..launch_description import LaunchDescription  # noqa: F811
+        from ..launch_description import LaunchDescription
         if entity.type_name != 'launch':
             raise RuntimeError("Expected 'launch' as root tag")
         deprecated = entity.get_attr('deprecated', optional=True)
