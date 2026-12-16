@@ -236,12 +236,14 @@ Waiting for processes
 Each helper has an async version to ``await`` in coroutines, and a ``_sync`` version for functions:
 
 - ``wait_for_start`` and ``wait_for_exit`` wait for the process to start or exit.
+  If it has already happened, they return ``True`` right away.
 - ``wait_for_output`` and ``wait_for_stderr`` call a function with everything the process has printed so far, until it returns ``True``.
 - ``assert_output`` and ``assert_stderr`` call a function with everything the process has printed so far, until it doesn't raise ``AssertionError``.
+  The function can also return ``False`` to fail.
   When the time is over, the last ``AssertionError`` is raised, so pytest shows what didn't match.
 
 The ``wait_*`` helpers return ``True`` if it happened before the timeout, and ``False`` if not.
-Give them all a ``timeout`` in seconds.
+Without a ``timeout`` in seconds they wait as long as it takes, so give them one to keep a test from hanging.
 The process needs ``cached_output=True`` to read its output.
 
 This test starts a script that prints ``loading`` and ``ready``, warns on stderr, and exits with code 3.

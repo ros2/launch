@@ -29,12 +29,21 @@ def register_event_handler(context, event_handler):
         context.unregister_event_handler(event_handler)
 
 
+def _remaining(start, timeout):
+    if timeout is None:
+        return None
+    return max(0.0, start + timeout - time.time())
+
+
 async def _wait_for_event(
-    launch_context, execute_process_action, get_launch_event_handler, timeout=None
+    launch_context, execute_process_action, get_launch_event_handler, timeout=None,
+    already_happened=None
 ):
     pyevent = asyncio.Event()
     event_handler = get_launch_event_handler(execute_process_action, pyevent)
     with register_event_handler(launch_context, event_handler):
+        if already_happened is not None and already_happened(execute_process_action):
+            return True
         try:
             await asyncio.wait_for(pyevent.wait(), timeout)
         except asyncio.TimeoutError:
@@ -47,13 +56,13 @@ async def _wait_for_event_with_condition(
 ):
     pyevent = asyncio.Event()
     event_handler = get_launch_event_handler(execute_process_action, pyevent)
-    cond_value = condition()
     with register_event_handler(launch_context, event_handler):
+        cond_value = condition()
         start = time.time()
         now = start
         while not cond_value and (timeout is None or now < start + timeout):
             try:
-                await asyncio.wait_for(pyevent.wait(), start - now + timeout)
+                await asyncio.wait_for(pyevent.wait(), _remaining(start, timeout))
             except asyncio.TimeoutError:
                 break
             pyevent.clear()
@@ -63,11 +72,14 @@ async def _wait_for_event_with_condition(
 
 
 def _wait_for_event_sync(
-    launch_context, execute_process_action, get_launch_event_handler, timeout=None
+    launch_context, execute_process_action, get_launch_event_handler, timeout=None,
+    already_happened=None
 ):
     pyevent = threading.Event()
     event_handler = get_launch_event_handler(execute_process_action, pyevent)
     with register_event_handler(launch_context, event_handler):
+        if already_happened is not None and already_happened(execute_process_action):
+            return True
         return pyevent.wait(timeout)
 
 
@@ -76,16 +88,29 @@ def _wait_for_event_with_condition_sync(
 ):
     pyevent = threading.Event()
     event_handler = get_launch_event_handler(execute_process_action, pyevent)
-    cond_value = condition()
     with register_event_handler(launch_context, event_handler):
+        cond_value = condition()
         start = time.time()
         now = start
         while not cond_value and (timeout is None or now < start + timeout):
-            pyevent.wait(start - now + timeout)
+            pyevent.wait(_remaining(start, timeout))
             pyevent.clear()
             cond_value = condition()
             now = time.time()
     return cond_value
+
+
+def _output_is_valid(validate_output, output):
+    try:
+        return validate_output(output) is not False
+    except AssertionError:
+        return False
+
+
+def _check_output(validate_output, output):
+    if validate_output(output) is False:
+        raise AssertionError(
+            'validate_output returned False for the process output: {!r}'.format(output))
 
 
 def _get_stdout_event_handler(action, pyevent):
@@ -108,11 +133,7 @@ async def assert_output(
     launch_context, execute_process_action, validate_output, timeout=None
 ):
     def condition():
-        try:
-            validate_output(execute_process_action.get_stdout())
-        except AssertionError:
-            return False
-        return True
+        return _output_is_valid(validate_output, execute_process_action.get_stdout())
     cond_value = await _wait_for_event_with_condition(
         launch_context,
         execute_process_action,
@@ -120,7 +141,7 @@ async def assert_output(
         condition,
         timeout)
     if not cond_value:
-        validate_output(execute_process_action.get_stdout())
+        _check_output(validate_output, execute_process_action.get_stdout())
 
 
 def wait_for_output_sync(
@@ -138,11 +159,7 @@ def assert_output_sync(
     launch_context, execute_process_action, validate_output, timeout=None
 ):
     def condition():
-        try:
-            validate_output(execute_process_action.get_stdout())
-        except AssertionError:
-            return False
-        return True
+        return _output_is_valid(validate_output, execute_process_action.get_stdout())
     cond_value = _wait_for_event_with_condition_sync(
         launch_context,
         execute_process_action,
@@ -150,7 +167,7 @@ def assert_output_sync(
         condition,
         timeout)
     if not cond_value:
-        validate_output(execute_process_action.get_stdout())
+        _check_output(validate_output, execute_process_action.get_stdout())
 
 
 def _get_stderr_event_handler(action, pyevent):
@@ -173,11 +190,7 @@ async def assert_stderr(
     launch_context, execute_process_action, validate_output, timeout=None
 ):
     def condition():
-        try:
-            validate_output(execute_process_action.get_stderr())
-        except AssertionError:
-            return False
-        return True
+        return _output_is_valid(validate_output, execute_process_action.get_stderr())
     cond_value = await _wait_for_event_with_condition(
         launch_context,
         execute_process_action,
@@ -185,7 +198,7 @@ async def assert_stderr(
         condition,
         timeout)
     if not cond_value:
-        validate_output(execute_process_action.get_stderr())
+        _check_output(validate_output, execute_process_action.get_stderr())
 
 
 def wait_for_stderr_sync(
@@ -203,11 +216,7 @@ def assert_stderr_sync(
     launch_context, execute_process_action, validate_output, timeout=None
 ):
     def condition():
-        try:
-            validate_output(execute_process_action.get_stderr())
-        except AssertionError:
-            return False
-        return True
+        return _output_is_valid(validate_output, execute_process_action.get_stderr())
     cond_value = _wait_for_event_with_condition_sync(
         launch_context,
         execute_process_action,
@@ -215,7 +224,16 @@ def assert_stderr_sync(
         condition,
         timeout)
     if not cond_value:
-        validate_output(execute_process_action.get_stderr())
+        _check_output(validate_output, execute_process_action.get_stderr())
+
+
+def _has_started(execute_process_action):
+    process_details = execute_process_action.process_details
+    return process_details is not None and 'pid' in process_details
+
+
+def _has_exited(execute_process_action):
+    return execute_process_action.return_code is not None
 
 
 def _get_on_process_start_event_handler(execute_process_action, pyevent):
@@ -227,14 +245,16 @@ async def wait_for_start(
     launch_context, execute_process_action, timeout=None
 ):
     return await _wait_for_event(
-        launch_context, execute_process_action, _get_on_process_start_event_handler, timeout)
+        launch_context, execute_process_action, _get_on_process_start_event_handler, timeout,
+        already_happened=_has_started)
 
 
 def wait_for_start_sync(
     launch_context, execute_process_action, timeout=None
 ):
     return _wait_for_event_sync(
-        launch_context, execute_process_action, _get_on_process_start_event_handler, timeout)
+        launch_context, execute_process_action, _get_on_process_start_event_handler, timeout,
+        already_happened=_has_started)
 
 
 def _get_on_process_exit_event_handler(execute_process_action, pyevent):
@@ -246,11 +266,13 @@ async def wait_for_exit(
     launch_context, execute_process_action, timeout=None
 ):
     return await _wait_for_event(
-        launch_context, execute_process_action, _get_on_process_exit_event_handler, timeout)
+        launch_context, execute_process_action, _get_on_process_exit_event_handler, timeout,
+        already_happened=_has_exited)
 
 
 def wait_for_exit_sync(
     launch_context, execute_process_action, timeout=None
 ):
     return _wait_for_event_sync(
-        launch_context, execute_process_action, _get_on_process_exit_event_handler, timeout)
+        launch_context, execute_process_action, _get_on_process_exit_event_handler, timeout,
+        already_happened=_has_exited)
