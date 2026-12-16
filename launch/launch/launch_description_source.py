@@ -97,14 +97,21 @@ class LaunchDescriptionSource:
         """
         Get the location of the launch description source as a string.
 
-        The string is either a list of Substitution instances converted to
-        strings or the expanded path if :py:meth:`get_launch_description` has
-        been called.
+        If :py:meth:`get_launch_description` has been called, this is the
+        location expanded in that call's context. Otherwise, expansion with
+        a fresh context is attempted, which succeeds for substitutions that
+        do not depend on launch configurations (e.g. plain paths and
+        ``PathJoinSubstitution``); if that fails, the substitutions are
+        converted to strings instead. The result of the attempt is not
+        cached, as the location may expand differently in the context in
+        which the source is eventually visited.
         """
-        if self.__expanded_location is None:
-            # get_launch_description() has not been called yet
+        if self.__expanded_location is not None:
+            return self.__expanded_location
+        try:
+            return perform_substitutions(LaunchContext(), self.__location)
+        except Exception:
             return ' + '.join([str(sub) for sub in self.__location])
-        return self.__expanded_location
 
     @property
     def method(self) -> str:
