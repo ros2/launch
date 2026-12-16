@@ -20,6 +20,7 @@ from typing import List
 from typing import Text
 
 from .action import Action
+from .actions import DeclareLaunchArgument
 from .actions import EmitEvent
 from .actions import ExecuteProcess
 from .actions import LogInfo
@@ -123,12 +124,22 @@ def format_action(action: Action) -> List[Text]:
             typed_action.shell,
         )
         return [msg]
+    elif is_a(action, DeclareLaunchArgument):
+        typed_action3 = cast(DeclareLaunchArgument, action)
+        msg = "DeclareLaunchArgument(name='{}'".format(typed_action3.name)
+        if typed_action3.default_value is not None:
+            msg += ', default_value={}'.format(
+                format_substitutions(typed_action3.default_value))
+        return [msg + ')']
     elif is_a(action, RegisterEventHandler):
         # Different variable name used to assist with type checking.
         typed_action2 = cast(RegisterEventHandler, action)
         result = ["RegisterEventHandler('{}'):".format(typed_action2.event_handler)]
         result.extend(indent(format_event_handler(typed_action2.event_handler)))
         return result
+    elif type(action).__repr__ is object.__repr__:
+        # Without a custom representation, show the type instead of the address.
+        return ["Action('{}')".format(type(action).__name__)]
     else:
         return ["Action('{}')".format(action)]
 
@@ -138,7 +149,7 @@ class LaunchIntrospector:
 
     def format_launch_description(self, launch_description: LaunchDescription) -> Text:
         """Return a string representation of a LaunchDescription."""
-        result = '{}\n'.format(launch_description)
+        result = 'LaunchDescription\n'
         entity_descriptions = format_entities(launch_description.entities)
         result += '\n'.join(tree_like_indent(indent(entity_descriptions)))
         return result
