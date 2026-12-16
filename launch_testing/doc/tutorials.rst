@@ -443,11 +443,7 @@ The value is passed to ``generate_test_description()``, and to every test that h
 
 The test names get the value in brackets, like ``test_ticks[0.5]``.
 To pass several arguments, separate their names with commas and give a tuple for each run: ``@launch_testing.parametrize('a, b', [(1, 2), (3, 4)])``.
-
-.. note::
-
-   Put ``@launch_testing.parametrize`` above ``@launch_testing.markers.keep_alive`` and ``@launch_testing.ready_to_test_action_timeout``.
-   These two decorators do not have any effect when they are placed above ``parametrize``.
+``@launch_testing.markers.keep_alive`` and ``@launch_testing.ready_to_test_action_timeout`` apply to every run, whether they are placed above or below ``parametrize``.
 
 Starting the tests when the processes are ready
 -----------------------------------------------

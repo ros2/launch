@@ -13,6 +13,7 @@
 # limitations under the License.
 
 import launch_testing
+import launch_testing.markers
 
 
 def test_parametrize_attribute():
@@ -78,3 +79,31 @@ def test_multiple_args():
         func()
 
     assert results == [(5, 10), (15, 20), (25, 30)]
+
+
+def test_decorators_above_parametrize_reach_each_run():
+
+    @launch_testing.markers.keep_alive
+    @launch_testing.ready_to_test_action_timeout(3)
+    @launch_testing.parametrize('val', [1, 2])
+    def fake_test_description(val):
+        pass  # pragma: no cover
+
+    runs = list(fake_test_description())
+    assert len(runs) == 2
+    for func, params in runs:
+        assert func.__markers__ == {'keep_alive': True}
+        assert func.__ready_to_test_action_timeout__ == 3
+
+
+def test_decorators_below_parametrize_reach_each_run():
+
+    @launch_testing.parametrize('val', [1, 2])
+    @launch_testing.markers.keep_alive
+    @launch_testing.ready_to_test_action_timeout(3)
+    def fake_test_description(val):
+        pass  # pragma: no cover
+
+    for func, params in fake_test_description():
+        assert func.__markers__ == {'keep_alive': True}
+        assert func.__ready_to_test_action_timeout__ == 3
