@@ -42,12 +42,14 @@ def parametrize(argnames, argvalues):
 
                 partial = functools.partial(func, **partial_args)
                 functools.update_wrapper(partial, func)
+                # Decorators applied above @parametrize set their attributes on _wrapped,
+                # so pass them on to each partial, which is what the test runner reads.
+                for attr in ('__markers__', '__ready_to_test_action_timeout__'):
+                    if hasattr(_wrapped, attr):
+                        setattr(partial, attr, getattr(_wrapped, attr))
                 yield partial, partial_args
 
         _wrapped.__parametrized__ = True
-        if hasattr(func, '__ready_to_test_action_timeout__'):
-            _wrapped.__ready_to_test_action_timeout__ = \
-                getattr(func, '__ready_to_test_action_timeout__')
 
         return _wrapped
 
