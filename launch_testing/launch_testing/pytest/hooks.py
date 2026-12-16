@@ -96,6 +96,7 @@ class LaunchTestItem(pytest.Item):
         return instance
 
     def runtest(self):
+        """Run the launch test and raise if any of its test cases failed."""
         launch_args = sum((
             args_set for args_set in self.config.getoption('--launch-args')
         ), [])
@@ -117,6 +118,7 @@ class LaunchTestItem(pytest.Item):
             )
 
     def repr_failure(self, excinfo):
+        """Return a representation of a launch test failure."""
         if isinstance(excinfo.value, LaunchTestFailure):
             return LaunchTestFailureRepr(failures=[
                 (test_case.id(), formatted_error)
@@ -127,6 +129,7 @@ class LaunchTestItem(pytest.Item):
         return super().repr_failure(excinfo)
 
     def reportinfo(self):
+        """Return the location of the launch test for test reports."""
         if _pytest_version_ge(7):
             path = self.path
         else:

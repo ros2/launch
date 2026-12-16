@@ -55,9 +55,13 @@ def unittestResultToXml(name, test_result, classname_suffix=None):
     """
     Serialize a single unittest.TestResult to an XML element.
 
-    <testsuite name="str" tests="#" failures="#" errors="#">
-      . . .
-    </testsuite>
+    The element looks like this:
+
+    .. code-block:: xml
+
+        <testsuite name="str" tests="#" failures="#" errors="#">
+          . . .
+        </testsuite>
     """
     test_suite = ET.Element('testsuite')
     test_suite.set('name', name)

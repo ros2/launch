@@ -181,11 +181,11 @@ class LaunchTestService():
         :param action: launch action to test whose output is to be tested.
         :param output_test: test tuple as returned by launch_testing.output.create_* functions.
         :param test_suffix: an optional test suffix to disambiguate multiple test instances,
-        defaults to 'output'.
+            defaults to 'output'.
         :param output_filter: an optional function to filter out i.e. ignore output lines for
-        the test.
+            the test.
         :param side_effect: an optional side effect of a passing test, currently only 'shutdown'
-        is supported.
+            is supported.
         """
         assert isinstance(action, ExecuteProcess)
         test_name = 'test_{}_{}'.format(id(action), test_suffix)

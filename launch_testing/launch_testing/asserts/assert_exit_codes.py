@@ -45,7 +45,7 @@ def assertExitCodes(proc_info,
     Check the exit codes of the processes under test.
 
     :param iterable proc_info: A list of proc_info objects provided by the test framework to be
-    checked
+        checked
     """
     # Sanity check that the user didn't pass in something crazy for allowable exit codes
     for code in allowable_exit_codes:

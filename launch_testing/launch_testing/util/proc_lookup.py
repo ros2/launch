@@ -88,18 +88,18 @@ def resolveProcesses(info_obj, *, process=None, cmd_args=None, strict_proc_match
 
     :param process:  One or more processes to match.  Pass None to match all processes
     :type process: A launch.actions.ExecuteProcess object to match a specific process, or a string
-    to search by process name
+        to search by process name
 
     :param cmd_args: Optional.  If the process param is a string, the cmd_args will be used to
-    disambiguate processes with the same name.  cmd_args=None will match all command arguments.
-    cmd_args=launch_testing.asserts.NO_CMD_ARGS will match a process without command-line
-    arguments
+        disambiguate processes with the same name.  cmd_args=None will match all command arguments.
+        cmd_args=launch_testing.asserts.NO_CMD_ARGS will match a process without command-line
+        arguments
 
     :param strict_proc_matching:  Optional.  If the process param is a string and matches multiple
-    processes, strict_proc_matching=True will raise an error
+        processes, strict_proc_matching=True will raise an error
 
     :returns: A list of one or more matching processes taken from the info_obj.  If no processes
-    in info_obj match, a NoMatchingProcessException will be raised.
+        in info_obj match, a NoMatchingProcessException will be raised.
     """
     if process is None:
         # We want to search all processes

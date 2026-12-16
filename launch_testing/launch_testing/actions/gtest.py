@@ -31,11 +31,11 @@ class GTest(Test):
         """
         Create a Gtest test action.
 
-        timeout argument is passed to :class:`launch_testing.Test`.
-        The other arguments are passed to :class:`launch.ExecuteProcess`, so
+        The ``timeout`` argument is passed to :class:`launch_testing.actions.test.Test`.
+        The other arguments are passed to :class:`launch.actions.ExecuteProcess`, so
         see the documentation for the class for additional details.
 
-        :param: path to the test to be executed.
+        :param path: path to the test to be executed.
         """
         super().__init__(cmd=[path], **kwargs)
         self.__path = path
