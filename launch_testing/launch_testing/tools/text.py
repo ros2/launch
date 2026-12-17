@@ -31,7 +31,7 @@ def build_line_match(expected_lines, *, strict=False):
     Make a callable to match lines with ``expected_lines``.
 
     :param expected_lines: line expectation to match against
-    :type expected_text: str or List[str] or List[Union[str, regex pattern]]
+    :type expected_lines: str or regex pattern or List[Union[str, regex pattern]]
     :return: a callable that matches text against the expectation.
     :rtype: Callable[bool, [str]]
     """
@@ -49,7 +49,7 @@ def build_line_match(expected_lines, *, strict=False):
         return _match
 
     if hasattr(expected_lines, 'match'):
-        def _match(actual_lines, start):
+        def _match(actual_lines, start=0):
             if strict:
                 if all(expected_lines.match(line) for line in actual_lines[start:]):
                     return start, start + len(actual_lines[start:])
