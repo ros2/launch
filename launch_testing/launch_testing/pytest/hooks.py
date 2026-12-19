@@ -195,6 +195,9 @@ def find_launch_test_entrypoint(path):
             # Assume we got legacy path in earlier versions of pytest
             module = path.pyimport()
         return getattr(module, 'generate_test_description', None)
+    except pytest.skip.Exception:
+        # A module-level skip is not an Exception: let pytest skip only this module
+        return None
     except Exception:
         # Catch all exceptions during import to avoid breaking collection
         return None
