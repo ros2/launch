@@ -43,6 +43,7 @@ from ..action import Action
 from ..conditions import evaluate_condition_expression
 from ..descriptions import Executable
 from ..event import Event
+from ..event_handler import BaseEventHandler
 from ..event_handler import EventHandler
 from ..event_handlers import OnProcessExit
 from ..event_handlers import OnProcessIO
@@ -89,6 +90,7 @@ class ExecuteLocal(Action):
         output: SomeSubstitutionsType = 'log',
         output_format: Text = '[{this.process_description.final_name}] {line}',
         cached_output: bool = False,
+        capture_output: bool = True,
         log_cmd: bool = False,
         on_exit: Optional[Union[
             SomeEntitiesType,
@@ -177,6 +179,13 @@ class ExecuteLocal(Action):
             involved.
         :param: cached_output if `True`, both stdout and stderr will be cached.
             Use get_stdout() and get_stderr() to read the buffered output.
+        :param: capture_output if `True` (default), stdout and stderr are captured
+            via pipes (or PTYs if `emulate_tty` is `True`) and emitted as
+            `ProcessStdout`/`ProcessStderr` events for logging and event handlers.
+            If `False`, stdout and stderr are inherited directly from the parent
+            process without capture; `ProcessStdout`/`ProcessStderr` events will
+            not be emitted, `output` logging configuration is ignored, `emulate_tty`
+            is ignored with a warning, and `cached_output` cannot be `True`.
         :param: on_exit list of actions to execute upon process exit.
         :param: respawn if 'True', relaunch the process that abnormally died.
             Either a boolean or a Substitution to be resolved at runtime. Defaults to 'False'.
@@ -202,8 +211,12 @@ class ExecuteLocal(Action):
             self.__output = tmp_output
         self.__output_format = output_format
 
+        if not capture_output and cached_output:
+            raise ValueError('cached_output cannot be True when capture_output is False')
+
         self.__log_cmd = log_cmd
         self.__cached_output = cached_output
+        self.__capture_output = capture_output
         self.__on_exit = on_exit
         self.__respawn = normalize_typed_substitution(respawn, bool)
         self.__respawn_delay = respawn_delay
@@ -252,6 +265,11 @@ class ExecuteLocal(Action):
     def output(self) -> SomeSubstitutionsType:
         """Getter for output."""
         return self.__output
+
+    @property
+    def capture_output(self) -> bool:
+        """Getter for capture_output."""
+        return self.__capture_output
 
     @property
     def process_details(self) -> dict[str, Any] | None:
@@ -566,18 +584,49 @@ class ExecuteLocal(Action):
                 ),
             )
 
+        def protocol_factory(**kwargs: Any) -> AsyncSubprocessProtocol:
+            return self.__ProcessProtocol(self, context, process_event_args, **kwargs)
+
         try:
-            transport, self._subprocess_protocol = await async_execute_process(
-                lambda **kwargs: self.__ProcessProtocol(
-                    self, context, process_event_args, **kwargs
-                ),
-                cmd=cmd,
-                cwd=cwd,
-                env=env,
-                shell=self.__shell,
-                emulate_tty=emulate_tty,
-                stderr_to_stdout=False,
-            )
+            if self.__capture_output:
+                transport, self._subprocess_protocol = await async_execute_process(
+                    protocol_factory,
+                    cmd=cmd,
+                    cwd=cwd,
+                    env=env,
+                    shell=self.__shell,
+                    emulate_tty=emulate_tty,
+                    stderr_to_stdout=False,
+                )
+            else:
+                if emulate_tty:
+                    self.__logger.warning(
+                        'emulate_tty is ignored when capture_output is False'
+                    )
+                if self.__shell:
+                    transport, self._subprocess_protocol = (
+                        await context.asyncio_loop.subprocess_shell(
+                            protocol_factory,
+                            ' '.join(cmd),
+                            cwd=cwd,
+                            env=env,
+                            stdout=None,
+                            stderr=None,
+                            close_fds=False,
+                        )
+                    )
+                else:
+                    transport, self._subprocess_protocol = (
+                        await context.asyncio_loop.subprocess_exec(
+                            protocol_factory,
+                            *cmd,
+                            cwd=cwd,
+                            env=env,
+                            stdout=None,
+                            stderr=None,
+                            close_fds=False,
+                        )
+                    )
         except Exception:
             self.__logger.error('exception occurred while executing process:\n{}'.format(
                 traceback.format_exc()
@@ -662,14 +711,7 @@ class ExecuteLocal(Action):
             # If shutdown starts before execution can start, don't start execution.
             return None
 
-        if self.__cached_output:
-            on_output_method = self.__on_process_output_cached
-            flush_buffers_method = self.__flush_cached_buffers
-        else:
-            on_output_method = self.__on_process_output
-            flush_buffers_method = self.__flush_buffers
-
-        event_handlers = [
+        event_handlers: List[BaseEventHandler] = [
             EventHandler(
                 matcher=lambda event: is_a_subclass(event, ShutdownProcess),
                 entities=OpaqueFunction(function=self.__on_shutdown_process_event),
@@ -677,14 +719,6 @@ class ExecuteLocal(Action):
             EventHandler(
                 matcher=lambda event: is_a_subclass(event, SignalProcess),
                 entities=OpaqueFunction(function=self.__on_signal_process_event),
-            ),
-            OnProcessIO(
-                target_action=self,
-                on_stdin=self.__on_process_stdin,
-                on_stdout=lambda event: on_output_method(
-                    event, self.__stdout_buffer, self.__stdout_logger),
-                on_stderr=lambda event: on_output_method(
-                    event, self.__stderr_buffer, self.__stderr_logger),
             ),
             OnShutdown(
                 on_shutdown=self.__on_shutdown,
@@ -695,11 +729,35 @@ class ExecuteLocal(Action):
                 # take a None for the callable, but this seems to be the default case?
                 on_exit=self.__on_exit,  # type: ignore
             ),
-            OnProcessExit(
-                target_action=self,
-                on_exit=flush_buffers_method,
-            ),
         ]
+        if self.__capture_output:
+            if self.__cached_output:
+                on_output_method = self.__on_process_output_cached
+                flush_buffers_method = self.__flush_cached_buffers
+            else:
+                on_output_method = self.__on_process_output
+                flush_buffers_method = self.__flush_buffers
+            event_handlers.extend([
+                OnProcessIO(
+                    target_action=self,
+                    on_stdin=self.__on_process_stdin,
+                    on_stdout=lambda event: on_output_method(
+                        event, self.__stdout_buffer, self.__stdout_logger),
+                    on_stderr=lambda event: on_output_method(
+                        event, self.__stderr_buffer, self.__stderr_logger),
+                ),
+                OnProcessExit(
+                    target_action=self,
+                    on_exit=flush_buffers_method,
+                ),
+            ])
+        else:
+            event_handlers.append(
+                OnProcessIO(
+                    target_action=self,
+                    on_stdin=self.__on_process_stdin,
+                )
+            )
         for event_handler in event_handlers:
             context.register_event_handler(event_handler)
 
@@ -709,17 +767,18 @@ class ExecuteLocal(Action):
             self.__logger = launch.logging.get_logger(name)
             if name is None:
                 raise RuntimeError('Cannot get Output Loggers with None name')
-            if not isinstance(self.__output, dict):
-                self.__stdout_logger, self.__stderr_logger = \
-                    launch.logging.get_output_loggers(
+            if self.__capture_output:
+                if not isinstance(self.__output, dict):
+                    self.__stdout_logger, self.__stderr_logger = \
+                        launch.logging.get_output_loggers(
                             name, perform_substitutions(
                                 context,
                                 cast(list[Substitution], self.__output)
-                                )
                             )
-            else:
-                self.__stdout_logger, self.__stderr_logger = \
-                    launch.logging.get_output_loggers(name, self.__output)
+                        )
+                else:
+                    self.__stdout_logger, self.__stderr_logger = \
+                        launch.logging.get_output_loggers(name, self.__output)
             context.asyncio_loop.create_task(self.__execute_process(context))
         except Exception:
             for event_handler in event_handlers:

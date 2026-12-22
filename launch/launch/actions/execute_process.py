@@ -236,6 +236,15 @@ class ExecuteProcess(ExecuteLocal):
             involved.
         :param: cached_output if `True`, both stdout and stderr will be cached.
             Use get_stdout() and get_stderr() to read the buffered output.
+        :param: capture_output if `True` (default), stdout and stderr are captured
+            via pipes (or PTYs if `emulate_tty` is `True`) and emitted as
+            `ProcessStdout`/`ProcessStderr` events for logging and event handlers.
+            If `False`, stdout and stderr are inherited directly from the parent
+            process without capture; `ProcessStdout`/`ProcessStderr` events will
+            not be emitted, `output` logging configuration is ignored, `emulate_tty`
+            is ignored with a warning, and `cached_output` cannot be `True`.
+            In XML launch files, this attribute must be a boolean value;
+            substitutions are not supported.
         :param: on_exit list of actions to execute upon process exit.
         :param: respawn if 'True', relaunch the process that abnormally died.
             Defaults to 'False'.
@@ -423,6 +432,12 @@ class ExecuteProcess(ExecuteLocal):
                 'emulate_tty', data_type=bool, optional=True, can_be_str=False)
             if emulate_tty is not None:
                 kwargs['emulate_tty'] = emulate_tty
+
+        if 'capture_output' not in ignore:
+            capture_output = entity.get_attr(
+                'capture_output', data_type=bool, optional=True, can_be_str=False)
+            if capture_output is not None:
+                kwargs['capture_output'] = capture_output
 
         if 'additional_env' not in ignore:
             # Conditions won't be allowed in the `env` tag.

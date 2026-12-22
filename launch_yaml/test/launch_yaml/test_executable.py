@@ -37,6 +37,7 @@ def test_executable():
                 name: my_ls
                 shell: true
                 emulate_tty: true
+                capture_output: false
                 output: log
                 sigkill_timeout: 4.0
                 sigterm_timeout: 7.0
@@ -55,6 +56,7 @@ def test_executable():
     assert executable.name[0].perform(None) == 'my_ls'
     assert executable.shell is True
     assert executable.emulate_tty is True
+    assert executable.capture_output is False
     assert executable.output[0].perform(None) == 'log'
     assert executable.sigkill_timeout[0].perform(None) == '4.0'
     assert executable.sigterm_timeout[0].perform(None) == '7.0'
