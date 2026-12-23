@@ -38,6 +38,7 @@ def test_executable():
     assert executable.name[0].perform(None) == 'my_ls'
     assert executable.shell is True
     assert executable.emulate_tty is True
+    assert executable.capture_output is False
     assert executable.output[0].perform(None) == 'log'
     assert executable.sigkill_timeout[0].perform(None) == '4.0'
     assert executable.sigterm_timeout[0].perform(None) == '7.0'
@@ -71,7 +72,7 @@ def test_executable_wrong_subtag():
 
 @pytest.mark.parametrize(
     'value', ['true', 'false', 'True', 'False', 'yes', 'no', 'on', 'off', '1', '0'])
-@pytest.mark.parametrize('attribute', ['shell', 'emulate_tty'])
+@pytest.mark.parametrize('attribute', ['shell', 'emulate_tty', 'capture_output'])
 def test_executable_accepts_boolean_values(attribute, value):
     """Accept the boolean spellings supported by the XML type converter."""
     xml_file = textwrap.dedent(f"""
@@ -84,7 +85,7 @@ def test_executable_accepts_boolean_values(attribute, value):
     assert getattr(executable, attribute) is (value.lower() in ('true', 'yes', 'on', '1'))
 
 
-@pytest.mark.parametrize('attribute', ['shell', 'emulate_tty'])
+@pytest.mark.parametrize('attribute', ['shell', 'emulate_tty', 'capture_output'])
 def test_executable_rejects_arbitrary_boolean_strings(attribute):
     """Reject arbitrary strings for boolean executable attributes."""
     for value in ('', ' ', 'not-a-boolean', '$(var flag)'):
