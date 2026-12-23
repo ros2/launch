@@ -448,7 +448,8 @@ def _normalize_output_configuration(config: Union[str, Dict[str, Any]]) -> Dict[
 
 
 def get_output_loggers(process_name: str, output_config: Union[str, Dict[str, Any]],
-                       main_log_file_name='launch.log') -> Tuple[logging.Logger, logging.Logger]:
+                       main_log_file_name: Optional[str] = None
+                       ) -> Tuple[logging.Logger, logging.Logger]:
     """
     Get the stdout and stderr output loggers for the given process name.
 
@@ -490,9 +491,12 @@ def get_output_loggers(process_name: str, output_config: Union[str, Dict[str, An
     :param output_config: configuration for the output loggers,
         see above for details.
     :param main_log_file_name: the name of the main log file to be used.
-        Defaults to 'launch.log'.
+        Defaults to the log file name of the launch configuration, which is
+        'launch.log' unless it was changed, e.g. with ``ros2 launch -f``.
     :returns: a tuple with the stdout and stderr output loggers.
     """
+    if main_log_file_name is None:
+        main_log_file_name = launch_config.log_file_name
     output_config = _normalize_output_configuration(output_config)
     for source in ('stdout', 'stderr'):
         logger = logging.getLogger('{}-{}'.format(process_name, source))
