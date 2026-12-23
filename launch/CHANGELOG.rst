@@ -2,8 +2,8 @@
 Changelog for package launch
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+3.11.1 (2026-12-23)
+-------------------
 * Wake LaunchService.run_async when background tasks finish (`#1095 <https://github.com/ros2/launch/issues/1095>`_)
   Since _is_idle() started counting other unfinished tasks on the loop,
   run_async() could stop waiting for good: if such a task was still

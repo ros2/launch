@@ -2,8 +2,8 @@
 Changelog for package launch_yaml
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Forthcoming
------------
+3.11.1 (2026-12-23)
+-------------------
 * Allow Optional data_type in Entity.get_attr type annotations (`#1093 <https://github.com/ros2/launch/issues/1093>`_)
   Fixes `#888 <https://github.com/ros2/launch/issues/888>`_.
   Reflect that Entity.get_attr() accepts data_type=None (and List[Entity])
