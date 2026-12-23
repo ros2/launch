@@ -28,8 +28,8 @@ from ..launch_context import LaunchContext
 from ..some_entities_type import SomeEntitiesType
 
 if TYPE_CHECKING:
-    from ..action import Action  # noqa: F401
-    from ..actions import ExecuteLocal  # noqa: F401
+    import launch  # noqa: F401
+    import launch.actions  # noqa: F401
 
 
 class OnProcessExit(OnActionEventBase):
@@ -44,7 +44,9 @@ class OnProcessExit(OnActionEventBase):
         self,
         *,
         target_action:
-            Optional[Union[Callable[['ExecuteLocal'], bool], 'ExecuteLocal']] = None,
+            Optional[Union[
+                Callable[['launch.actions.ExecuteLocal'], bool],
+                'launch.actions.ExecuteLocal']] = None,
         on_exit:
             Union[
                 SomeEntitiesType,
@@ -53,10 +55,10 @@ class OnProcessExit(OnActionEventBase):
         **kwargs: Any
     ) -> None:
         """Create an OnProcessExit event handler."""
-        from ..actions import ExecuteLocal  # noqa: F811
+        from ..actions import ExecuteLocal
         super().__init__(
             action_matcher=cast(
-                Optional[Union[Callable[['Action'], bool], 'Action']], target_action
+                Optional[Union[Callable[['launch.Action'], bool], 'launch.Action']], target_action
                 ),
             on_event=cast(
                 Union[SomeEntitiesType,

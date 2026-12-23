@@ -31,7 +31,7 @@ from ..some_substitutions_type import SomeSubstitutionsType
 
 @expose_substitution('dirname')
 class ThisLaunchFileDir(PathSubstitution):
-    """Substitution that returns the absolute path to the current launch file."""
+    """Substitution that returns the absolute path to the directory of the current launch file."""
 
     def __init__(self) -> None:
         """Create a ThisLaunchFileDir substitution."""

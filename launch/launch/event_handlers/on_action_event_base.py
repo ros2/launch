@@ -32,7 +32,7 @@ from ..launch_description_entity import LaunchDescriptionEntity
 from ..some_entities_type import SomeEntitiesType
 
 if TYPE_CHECKING:
-    from ..action import Action  # noqa: F401
+    import launch  # noqa: F401
 
 
 class OnActionEventBase(BaseEventHandler):
@@ -41,13 +41,13 @@ class OnActionEventBase(BaseEventHandler):
     def __init__(
         self,
         *,
-        action_matcher: Optional[Union[Callable[['Action'], bool], 'Action']],
+        action_matcher: Optional[Union[Callable[['launch.Action'], bool], 'launch.Action']],
         on_event: Union[
             SomeEntitiesType,
             Callable[[Event, LaunchContext], Optional[SomeEntitiesType]]
         ],
         target_event_cls: Type[Event],
-        target_action_cls: Type['Action'],
+        target_action_cls: Type['launch.Action'],
         **kwargs: Any
     ) -> None:
         """

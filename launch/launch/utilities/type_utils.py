@@ -382,8 +382,8 @@ def normalize_typed_substitution(
     This function becomes handy when you need a substitution whose result will be coerced to a
     specific type.
 
-    Example:
-    -------
+    For example:
+
     .. code-block:: python
 
         class MyAction(Action):

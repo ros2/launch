@@ -29,13 +29,13 @@ from ..some_entities_type import SomeEntitiesType
 from ..utilities import is_a_subclass
 
 if TYPE_CHECKING:
-    from ..launch_context import LaunchContext  # noqa: F401
+    import launch  # noqa: F401
 
 
 def gen_handler(
         entities: SomeEntitiesType
-        ) -> Callable[[Shutdown, 'LaunchContext'], SomeEntitiesType]:
-    def handler(event: Shutdown, context: 'LaunchContext') -> SomeEntitiesType:
+        ) -> Callable[[Shutdown, 'launch.LaunchContext'], SomeEntitiesType]:
+    def handler(event: Shutdown, context: 'launch.LaunchContext') -> SomeEntitiesType:
         return entities
     return handler
 
@@ -46,8 +46,9 @@ class OnShutdown(BaseEventHandler):
     def __init__(
         self,
         *,
-        on_shutdown: Union[SomeEntitiesType,
-                           Callable[[Shutdown, 'LaunchContext'], Optional[SomeEntitiesType]]],
+        on_shutdown: Union[
+            SomeEntitiesType,
+            Callable[[Shutdown, 'launch.LaunchContext'], Optional[SomeEntitiesType]]],
         **kwargs: Any
     ) -> None:
         """Create an OnShutdown event handler."""
@@ -62,7 +63,7 @@ class OnShutdown(BaseEventHandler):
         else:
             self.__on_shutdown = gen_handler(on_shutdown)
 
-    def handle(self, event: Event, context: 'LaunchContext') -> Optional[SomeEntitiesType]:
+    def handle(self, event: Event, context: 'launch.LaunchContext') -> Optional[SomeEntitiesType]:
         """Handle the given event."""
         super().handle(event, context)
         return self.__on_shutdown(cast(Shutdown, event), context)

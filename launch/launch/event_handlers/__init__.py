@@ -14,7 +14,7 @@
 
 """Package for event_handlers."""
 
-from .event_named import event_named
+from .event_named_impl import event_named
 from .on_execution_complete import OnExecutionComplete
 from .on_include_launch_description import OnIncludeLaunchDescription
 from .on_process_exit import OnProcessExit

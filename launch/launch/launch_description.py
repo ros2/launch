@@ -30,7 +30,7 @@ from .launch_context import LaunchContext
 from .launch_description_entity import LaunchDescriptionEntity
 
 if TYPE_CHECKING:
-    from .actions.include_launch_description import IncludeLaunchDescription  # noqa: F401
+    import launch.actions  # noqa: F401
 
 
 class LaunchDescription(LaunchDescriptionEntity):
@@ -94,7 +94,7 @@ class LaunchDescription(LaunchDescriptionEntity):
 
     def get_launch_arguments_with_include_launch_description_actions(
         self, conditional_inclusion: bool = False
-    ) -> List[Tuple[DeclareLaunchArgument, List['IncludeLaunchDescription']]]:
+    ) -> List[Tuple[DeclareLaunchArgument, List['launch.actions.IncludeLaunchDescription']]]:
         """
         Return a list of launch arguments with its associated include launch descriptions actions.
 
@@ -125,7 +125,7 @@ class LaunchDescription(LaunchDescriptionEntity):
         default value and description from the first instance of the argument
         declaration is used.
         """
-        from .actions import IncludeLaunchDescription  # noqa: F811
+        from .actions import IncludeLaunchDescription
         declared_launch_arguments: List[
             Tuple[DeclareLaunchArgument, List[IncludeLaunchDescription]]] = []
         from .actions import ResetLaunchConfigurations

@@ -28,8 +28,7 @@ from ..launch_context import LaunchContext
 from ..some_entities_type import SomeEntitiesType
 
 if TYPE_CHECKING:
-    from ..action import Action  # noqa: F401
-    from ..actions import ExecuteLocal  # noqa: F401
+    import launch  # noqa: F401
 
 
 class OnProcessIO(OnActionEventBase):
@@ -41,14 +40,14 @@ class OnProcessIO(OnActionEventBase):
         self,
         *,
         target_action:
-            Optional[Union[Callable[['Action'], bool], 'Action']] = None,
+            Optional[Union[Callable[['launch.Action'], bool], 'launch.Action']] = None,
         on_stdin: Optional[Callable[[ProcessIO], Optional[SomeEntitiesType]]] = None,
         on_stdout: Optional[Callable[[ProcessIO], Optional[SomeEntitiesType]]] = None,
         on_stderr: Optional[Callable[[ProcessIO], Optional[SomeEntitiesType]]] = None,
         **kwargs: Any
     ) -> None:
         """Create an OnProcessIO event handler."""
-        from ..actions import ExecuteLocal  # noqa: F811
+        from ..actions import ExecuteLocal
 
         def handle(event: Event, _: LaunchContext) -> Optional[SomeEntitiesType]:
             event = cast(ProcessIO, event)
