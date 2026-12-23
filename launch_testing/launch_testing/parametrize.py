@@ -28,9 +28,8 @@ def parametrize(argnames, argvalues):
 
     This decorator behaves like the @pytest.mark.parametrize decorator.
 
-    :param: argnames A comma separated list of argument names.
-
-    :param: argvalues The values to use for arguments specified in argnames
+    :param argnames: A comma separated list of argument names.
+    :param argvalues: The values to use for arguments specified in argnames.
     """
     argnames = [x.strip() for x in argnames.split(',') if x.strip()]
     argvalues = [_normalize_to_tuple(x) for x in argvalues]

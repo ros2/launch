@@ -39,7 +39,7 @@ def assertInStream(proc_output,
     Assert that 'output' was found in a stream of a process.
 
     :param proc_output: The process output captured by launch_test.  This is usually injected
-    into test cases as self._proc_output
+        into test cases as self._proc_output
     :type proc_output: An launch_testing.IoHandler
 
     :param expected_output: The output to search for
@@ -49,21 +49,21 @@ def assertInStream(proc_output,
     :type process: A string (search by process name) or a launch.actions.ExecuteProcess object
 
     :param cmd_args: Optional.  If 'process' is a string, cmd_args will be used to disambiguate
-    processes with the same name.  Pass launch_testing.asserts.NO_CMD_ARGS to match a proc without
-    command arguments
+        processes with the same name.  Pass launch_testing.asserts.NO_CMD_ARGS to match a proc
+        without command arguments
     :type cmd_args: string
 
     :param output_filter: Optional. A function to filter output before attempting any assertion.
     :type output_filter: callable
 
     :param strict_proc_matching: Optional (default True), If proc is a string and the combination
-    of proc and cmd_args matches multiple processes, then strict_proc_matching=True will raise
-    an error.
+        of proc and cmd_args matches multiple processes, then strict_proc_matching=True will raise
+        an error.
     :type strict_proc_matching: bool
 
     :param strip_ansi_escape_sequences: If True (default), strip ansi escape
-    sequences from actual output before comparing with the output filter or
-    expected output.
+        sequences from actual output before comparing with the output filter or
+        expected output.
     :type strip_ansi_escape_sequences: bool
 
     :param stream: Which stream to examine.  This must be one of 'stderr' or 'stdout'.

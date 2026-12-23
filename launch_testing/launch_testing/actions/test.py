@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Module for the GTest action."""
+"""Module for the Test action."""
 
 from typing import List
 from typing import Optional
@@ -42,10 +42,10 @@ class Test(ExecuteProcess):
         """
         Create a Test action.
 
-        Many arguments are passed to :class:`launch.ExecuteProcess`, so
+        Many arguments are passed to :class:`launch.actions.ExecuteProcess`, so
         see the documentation for the class for additional details.
 
-        :param: timeout the test will be killed after timeout seconds.
+        :param timeout: the test is stopped with SIGINT after this many seconds.
         """
         super().__init__(**kwargs)
         self.__timeout = timeout

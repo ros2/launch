@@ -40,13 +40,13 @@ def basic_output_filter(
     Create a line filtering function to help output testing.
 
     :param filtered_prefixes: A list of strings representing prefixes that will cause
-    output lines to be ignored if they start with one of the prefixes. By default lines
-    starting with the process ID (`'pid'`) and return code (`'rc'`) will be ignored.
-    A prefix may span several lines: each line of the prefix is matched against the
-    start of one of as many consecutive output lines, and all of them are ignored.
-    An empty prefix line only matches an empty output line.
+        output lines to be ignored if they start with one of the prefixes. By default lines
+        starting with the process ID (`'pid'`) and return code (`'rc'`) will be ignored.
+        A prefix may span several lines: each line of the prefix is matched against the
+        start of one of as many consecutive output lines, and all of them are ignored.
+        An empty prefix line only matches an empty output line.
     :param filtered_patterns: A list of strings representing regexes that will cause
-    output lines to be ignored if they match one of the regexes.
+        output lines to be ignored if they match one of the regexes.
     """
     if filtered_prefixes is None:
         filtered_prefixes = get_default_filtered_prefixes()
@@ -93,7 +93,7 @@ def expected_output_from_file(path: str, encoding: Optional[str] = None):
     Get expected output lines from a file.
 
     :param path: path w/o extension of either a .txt file containing the lines
-    to be matched or a .regex file containing patterns to be searched for.
+        to be matched or a .regex file containing patterns to be searched for.
     :param encoding: the character encoding to be used when opening the file.
     """
     literal_file = path + '.txt'

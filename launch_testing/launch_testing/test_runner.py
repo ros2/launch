@@ -72,7 +72,7 @@ class _RunnerWorker():
         Launch the processes under test and run the tests.
 
         :return: A tuple of two unittest.Results - one for tests that ran while processes were
-        active, and another set for tests that ran after processes were shutdown
+            active, and another set for tests that ran after processes were shutdown
         """
         test_ld, test_context = self._test_run.normalized_test_description(
             ready_fn=lambda: self._processes_launched.set()
@@ -226,9 +226,9 @@ class LaunchTestRunner(object):
         Create an LaunchTestRunner object.
 
         :param callable gen_launch_description_fn: A function that returns a ros2 LaunchDescription
-        for launching the processes under test.  This function should take a callable as a
-        parameter which will be called when the processes under test are ready for the test to
-        start
+            for launching the processes under test.  This function should take a callable as a
+            parameter which will be called when the processes under test are ready for the test to
+            start
         """
         self._test_runs = test_runs
         self._launch_file_arguments = launch_file_arguments
@@ -243,7 +243,7 @@ class LaunchTestRunner(object):
         Launch the processes under test and run the tests.
 
         :return: A tuple of two unittest.Results - one for tests that ran while processes were
-        active, and another set for tests that ran after processes were shutdown
+            active, and another set for tests that ran after processes were shutdown
         """
         # We will return the results as a {test_run: TestResult)}
         results = {}

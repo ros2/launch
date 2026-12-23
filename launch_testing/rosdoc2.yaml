@@ -1,0 +1,16 @@
+type: 'rosdoc2 config'
+version: 1
+
+---
+
+settings:
+    generate_package_index: true
+    always_run_doxygen: false
+    always_run_sphinx_apidoc: true
+    python_source: 'launch_testing'
+
+builders:
+    - sphinx: {
+        name: 'launch_testing',
+        output_dir: ''
+    }
