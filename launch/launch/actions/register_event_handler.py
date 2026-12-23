@@ -38,6 +38,12 @@ class RegisterEventHandler(Action):
     the event 'Foo' as well, that event handler will not be matched with the
     instance of the 'Foo' event that caused it to be registered in the first
     place.
+
+    Entities returned by the event handler are visited with the locals, launch configurations
+    and environment that exist at the time that this action is executed, but changes made by
+    them will not persist.
+    This is similar to grouping the entities in a :class:`launch.actions.GroupAction` with
+    ``scoped=True``, and matches :class:`launch.actions.TimerAction`.
     """
 
     def __init__(self, event_handler: BaseEventHandler, **kwargs: Any) -> None:
@@ -53,6 +59,7 @@ class RegisterEventHandler(Action):
     def execute(self, context: LaunchContext) -> None:
         """Execute the action."""
         context.register_event_handler(self.__event_handler)
+        context._capture_event_handler_scope(self.__event_handler)
 
     def describe_conditional_sub_entities(self) -> List[Tuple[
         Text,  # text description of the condition
