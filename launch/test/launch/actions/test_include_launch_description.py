@@ -318,6 +318,8 @@ def test_include_does_not_warn_without_parent_config():
 def test_include_does_not_warn_when_argument_is_explicit():
     """Do not warn when the include passes the argument explicitly."""
     ld = LaunchDescription([DeclareLaunchArgument('foo', default_value='child')])
+    context = LaunchContext()
+    context.launch_configurations['foo'] = 'parent'
     logger = _execute_include_with_mock_logger(
-        ld, LaunchContext(), launch_arguments={'foo': 'parent'}.items())
+        ld, context, launch_arguments={'foo': 'parent'}.items())
     logger.warning.assert_not_called()

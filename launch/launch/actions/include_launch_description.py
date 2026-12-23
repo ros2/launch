@@ -245,8 +245,8 @@ class IncludeLaunchDescription(Action):
                     self.__logger.warning(
                         "Included launch description declares argument '%s' with a default, "
                         'but the parent launch configuration already sets it; the included '
-                        'default will be ignored. Pass the argument explicitly or scope the '
-                        'include to avoid the implicit override.',
+                        'default will be ignored. Pass the argument explicitly to the include '
+                        'to avoid the implicit override.',
                         argument.name,
                     )
                 continue
