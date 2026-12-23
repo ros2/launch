@@ -54,7 +54,9 @@ To address this, while its context is active, ``AsyncSafeSignalManager`` sets a 
 The previous handlers are restored when the context exits, or when a signal's handler is removed with ``handle(signum, None)``.
 This also means that a signal which was being ignored, e.g. ``SIGINT`` for a background job started by a non-interactive shell, is not ignored while the launch service is running.
 
-Because of this, ``SIGINT`` still raises :exc:`KeyboardInterrupt` in the main thread, so the launch service catches and ignores :exc:`KeyboardInterrupt` in its run loops, since the signal is handled through the wakeup file descriptor instead.
+Before entering this context, the launch service temporarily replaces Python's default ``SIGINT`` handler with a handler that does nothing.
+This lets the wakeup file descriptor deliver ``SIGINT`` without raising :exc:`KeyboardInterrupt` in the middle of the event loop.
+Custom Python signal handlers are still called by ``AsyncSafeSignalManager``, and the original handler is restored when the launch service exits.
 
 What Happens After a Signal Is Received
 ---------------------------------------
