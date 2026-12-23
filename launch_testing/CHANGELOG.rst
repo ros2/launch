@@ -2,6 +2,9 @@
 Changelog for package launch_testing
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+
 3.11.0 (2026-12-09)
 -------------------
 * Raise KeyError for output of a process that has not started (`#1091 <https://github.com/ros2/launch/issues/1091>`_)

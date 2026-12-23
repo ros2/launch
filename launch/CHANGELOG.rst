@@ -2,6 +2,33 @@
 Changelog for package launch
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Wake LaunchService.run_async when background tasks finish (`#1095 <https://github.com/ros2/launch/issues/1095>`_)
+  Since _is_idle() started counting other unfinished tasks on the loop,
+  run_async() could stop waiting for good: if such a task was still
+  running when shutdown was handled, the service was not idle, and it
+  then only waited on its own futures and event queue. Nothing the
+  foreign task does reaches those, so when it finished the loop never
+  woke up to notice.
+  Also wait on the tasks _is_idle() counts, without taking over their
+  exceptions, and add a regression test that shuts down while an
+  untracked task is still running.
+  Co-authored-by: Claude Opus 5.5 <noreply@anthropic.com>
+* Added Type hints to all functions in actions (`#1094 <https://github.com/ros2/launch/issues/1094>`_)
+  * Added Type hints to all functions in actions
+  * Added whitespace between , and removed Optional on environment type
+  * Fix environment dictionary iteration in launch introspection and launch/actions pytest errors
+  * Updated type hints to match suggestions + cast __output to List[Substitution] on failing mypy function
+  ---------
+* Allow Optional data_type in Entity.get_attr type annotations (`#1093 <https://github.com/ros2/launch/issues/1093>`_)
+  Fixes `#888 <https://github.com/ros2/launch/issues/888>`_.
+  Reflect that Entity.get_attr() accepts data_type=None (and List[Entity])
+  across launch, launch_xml, and launch_yaml, update check_is_list_entity
+  and get_data_type_from_identifier in launch.frontend.type_utils, and add
+  regression tests for annotations and runtime data_type=None handling.
+* Contributors: Chris Lalancette, Clarence Maor Barzilay, Trần Hoài Phú
+
 3.11.0 (2026-12-09)
 -------------------
 * Fix incorrect wrapped module reference in logging handlers (`#1085 <https://github.com/ros2/launch/issues/1085>`_)

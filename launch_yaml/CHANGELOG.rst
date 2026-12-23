@@ -2,6 +2,16 @@
 Changelog for package launch_yaml
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 
+Forthcoming
+-----------
+* Allow Optional data_type in Entity.get_attr type annotations (`#1093 <https://github.com/ros2/launch/issues/1093>`_)
+  Fixes `#888 <https://github.com/ros2/launch/issues/888>`_.
+  Reflect that Entity.get_attr() accepts data_type=None (and List[Entity])
+  across launch, launch_xml, and launch_yaml, update check_is_list_entity
+  and get_data_type_from_identifier in launch.frontend.type_utils, and add
+  regression tests for annotations and runtime data_type=None handling.
+* Contributors: Trần Hoài Phú
+
 3.11.0 (2026-12-09)
 -------------------
 * Accept integers for float attributes in the YAML frontend (`#1068 <https://github.com/ros2/launch/issues/1068>`_)
