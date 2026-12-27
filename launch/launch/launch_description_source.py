@@ -23,6 +23,7 @@ import launch.logging
 from .launch_context import LaunchContext
 from .launch_description import LaunchDescription
 from .some_substitutions_type import SomeSubstitutionsType
+from .substitutions import SubstitutionFailure
 from .utilities import normalize_to_list_of_substitutions
 from .utilities import perform_substitutions
 
@@ -67,6 +68,10 @@ class LaunchDescriptionSource:
                 expanded_location = \
                     perform_substitutions(context, self.__location)
                 return self._get_launch_description(expanded_location)
+            except SubstitutionFailure as exc:
+                self.__logger.debug(
+                    'Could not load the launch file without a context: ' + str(exc),
+                )
             except Exception as exc:
                 self.__logger.debug(traceback.format_exc())
                 self.__logger.debug(
