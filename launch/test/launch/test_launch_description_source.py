@@ -53,3 +53,16 @@ def test_launch_description_source_methods():
     assert lds.get_launch_description(MockLaunchContext()) == ld
     assert lds.location == 'location'
     assert lds.method == 'method description'
+
+
+def test_try_get_launch_description_without_context_substitution_failure(caplog):
+    """Expected SubstitutionFailure (e.g. ThisLaunchFileDir) logs no traceback in debug."""
+    import logging
+    from launch.substitutions import ThisLaunchFileDir
+
+    lds = LaunchDescriptionSource(None, [ThisLaunchFileDir(), '/sub.launch.py'])
+    with caplog.at_level(logging.DEBUG, logger='launch.launch_description_source'):
+        assert lds.try_get_launch_description_without_context() is None
+
+    assert 'Traceback' not in caplog.text
+    assert 'Could not load the launch file without a context:' in caplog.text
