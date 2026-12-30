@@ -111,3 +111,16 @@ def test_logging_handlers_is_ignored(pytester):
     items = collect(pytester)
 
     assert list(items) == ['test_kept.py::test_it']
+
+
+def test_module_level_skip_skips_only_that_module(pytester):
+    pytester.makepyfile(test_kept=TEST_BODY)
+    # pytest.importorskip() raises pytest's Skipped, which is not an Exception.
+    pytester.makepyfile(
+        test_skipped='import pytest\n'
+                     "pytest.importorskip('a_module_that_does_not_exist')\n" + TEST_BODY
+    )
+
+    items = collect(pytester)
+
+    assert list(items) == ['test_kept.py::test_it']
