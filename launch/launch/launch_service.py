@@ -102,6 +102,9 @@ class LaunchService:
         self.__shutting_down = False
         self.__shutdown_when_idle = False
 
+        # Used to indicate when SIGINT, e.g. from ctrl-c, started the shutdown.
+        self.__interrupted = False
+
         # Used to keep track of whether or not there were unexpected exceptions.
         self.__return_code = 0
 
@@ -218,6 +221,8 @@ class LaunchService:
                 if signal_name not in signals_received:
                     signals_received.add(signal_name)
                     due_to_sigint = True if signal_name == 'SIGINT' else False
+                    if due_to_sigint and not self.__shutting_down:
+                        self.__interrupted = True
                     self.__logger.warning(base_msg)
                     ret = self._shutdown(
                         reason=base_msg, due_to_sigint=due_to_sigint, force_sync=True
@@ -240,6 +245,7 @@ class LaunchService:
                 self.__this_task = None
                 self.__process_one_event_task = None
                 self.__shutting_down = False
+                self.__interrupted = False
 
     async def _process_one_event(self) -> None:
         next_event = await self.__context._event_queue.get()
@@ -280,7 +286,8 @@ class LaunchService:
         asynchronous runs.
 
         :param: shutdown_when_idle if True (default), the service will shutdown when idle.
-        :return: the return code (non-zero if there are any errors)
+        :return: the return code (1 if there are any errors, 130 if interrupted by SIGINT,
+            0 otherwise)
         """
         # Make sure this has not been called from any thread but the main thread.
         if threading.current_thread() is not threading.main_thread():
@@ -384,6 +391,9 @@ class LaunchService:
                     return_code = 1
                     # keep running to let things shutdown properly
                     continue
+            if return_code == 0 and self.__interrupted:
+                # Same convention as a shell: 128 + signal number, i.e. 130.
+                return_code = 128 + signal.SIGINT
             return return_code
 
     def run(self, *, shutdown_when_idle: bool = True) -> int:
@@ -397,7 +407,8 @@ class LaunchService:
         After the run ends, this behavior is undone.
 
         :param: shutdown_when_idle if True (default), the service will shutdown when idle
-        :return: the return code (non-zero if there are any errors)
+        :return: the return code (1 if there are any errors, 130 if interrupted by SIGINT,
+            0 otherwise)
         """
         loop = process_utils.get_loop()
         run_async_task = loop.create_task(self.run_async(
