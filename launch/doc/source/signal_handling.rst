@@ -66,6 +66,9 @@ This is true for the same signal again, e.g. pressing ctrl-c twice, and for the 
 So once shutdown has started, it continues until the processes exit or the escalation timers expire.
 ``SIGQUIT`` (``ctrl-\``) is not handled by ``launch``, so it has its default action and terminates ``launch`` immediately, and when it comes from a terminal it is also sent to the processes, which will likely terminate them too.
 
+If ``SIGINT`` started the shutdown, :meth:`launch.LaunchService.run` returns 130 (128 + the signal number, like a shell does), unless there was an error, in which case it returns 1.
+A shutdown started by ``SIGTERM`` returns 0 if there was no error.
+
 Like any other event, the shutdown event is passed to any matching event handlers, e.g. :class:`launch.event_handlers.OnShutdown`.
 Each :class:`launch.actions.ExecuteLocal` action (the base class of :class:`launch.actions.ExecuteProcess` and ``launch_ros.actions.Node``) also handles it by starting to shut down its process, if that process is still running:
 

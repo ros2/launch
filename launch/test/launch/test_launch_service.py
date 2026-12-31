@@ -16,6 +16,7 @@
 
 import asyncio
 import queue
+import signal
 import threading
 
 from launch import LaunchDescription
@@ -23,6 +24,8 @@ from launch import LaunchService
 from launch.events import ExecutionComplete
 
 import osrf_pycommon
+
+import pytest
 
 
 def test_launch_service_constructors():
@@ -153,3 +156,46 @@ def test_launch_service_shutdown_wakes_on_background_task():
     finally:
         timer.cancel()
     assert not watchdog_fired.is_set(), 'run() did not return until woken by the watchdog'
+
+
+@pytest.mark.parametrize('signals, expected_return_code', [
+    ([signal.SIGINT], 130),
+    ([signal.SIGINT, signal.SIGINT], 130),
+    ([signal.SIGINT, signal.SIGTERM], 130),
+    ([signal.SIGTERM], 0),
+    # Only the first signal starts the shutdown.
+    ([signal.SIGTERM, signal.SIGINT], 0),
+])
+def test_launch_service_return_code_after_signal(signals, expected_return_code):
+    """Test that run() returns 130 only if SIGINT started the shutdown."""
+    from launch.actions import OpaqueFunction
+
+    def raise_signals(context):
+        for signum in signals:
+            context.asyncio_loop.call_soon(signal.raise_signal, signum)
+
+    ls = LaunchService()
+    ls.include_launch_description(LaunchDescription([
+        OpaqueFunction(function=raise_signals),
+    ]))
+    assert ls.run(shutdown_when_idle=False) == expected_return_code
+
+
+def test_launch_service_return_code_error_after_sigint():
+    """Test that run() returns 1 if there is an error while shutting down after SIGINT."""
+    from launch.actions import OpaqueFunction
+    from launch.actions import RegisterEventHandler
+    from launch.event_handlers import OnShutdown
+
+    def raise_sigint(context):
+        context.asyncio_loop.call_soon(signal.raise_signal, signal.SIGINT)
+
+    def raise_error(context):
+        raise RuntimeError('error during shutdown')
+
+    ls = LaunchService()
+    ls.include_launch_description(LaunchDescription([
+        RegisterEventHandler(OnShutdown(on_shutdown=[OpaqueFunction(function=raise_error)])),
+        OpaqueFunction(function=raise_sigint),
+    ]))
+    assert ls.run(shutdown_when_idle=False) == 1
