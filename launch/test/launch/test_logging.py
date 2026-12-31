@@ -35,6 +35,7 @@ def log_dir(tmpdir_factory):
 def mock_clean_env(monkeypatch):
     monkeypatch.delenv('OVERRIDE_LAUNCH_SCREEN_FORMAT', raising=False)
     monkeypatch.delenv('OVERRIDE_LAUNCH_LOG_FORMAT', raising=False)
+    monkeypatch.delenv('OVERRIDE_LAUNCH_LOG_STRIP_COLOR', raising=False)
 
 
 def test_bad_logging_launch_config(mock_clean_env):
@@ -315,6 +316,57 @@ def test_logging_env_var_format(capsys, monkeypatch):
     with open(launch.logging.launch_config.get_log_file_path(), 'r') as f:
         lines = f.readlines()
         assert 'TESTLOG bar some-proc TESTLOG\n' == lines[0]
+
+
+@pytest.mark.parametrize('kwargs, env_value, expect_stripped', [
+    ({}, None, False),
+    ({'strip_color': True}, None, True),
+    ({}, '1', True),
+    # The environment variable takes precedence.
+    ({'strip_color': True}, '0', False),
+])
+def test_log_strip_color(
+    capsys, log_dir, mock_clean_env, monkeypatch, kwargs, env_value, expect_stripped
+):
+    """Test that color is stripped from all log files, but not from the screen."""
+    colored = '\033[7;32;41mfoo\033[0m \033[38:2::1:2:3mbar\033[m'
+    expected = 'foo bar' if expect_stripped else colored
+    if env_value is not None:
+        monkeypatch.setenv('OVERRIDE_LAUNCH_LOG_STRIP_COLOR', env_value)
+
+    launch.logging.reset()
+    launch.logging.launch_config.log_dir = log_dir
+    launch.logging.launch_config.set_log_format('default', **kwargs)
+
+    logger = launch.logging.get_logger('some-logger')
+    logger.addHandler(launch.logging.launch_config.get_log_file_handler())
+    logger.error(colored)
+    stdout_logger, _ = launch.logging.get_output_loggers('some-proc', 'full')
+    stdout_logger.info(colored)
+
+    assert capsys.readouterr().out.splitlines() == [
+        f'[ERROR] [some-logger]: {colored}', colored
+    ]
+
+    for file_name, expected_lines in (
+        ('launch.log', [f'[ERROR] [some-logger]: {expected}', expected]),
+        ('some-proc-stdout.log', [expected]),
+        ('some-proc.log', [expected]),
+    ):
+        launch.logging.launch_config.get_log_file_handler(file_name).flush()
+        with open(launch.logging.launch_config.get_log_file_path(file_name), 'r') as f:
+            lines = f.read().splitlines()
+        if file_name == 'launch.log':
+            # Remove the timestamps.
+            lines = [line.split(' ', maxsplit=1)[1] for line in lines]
+        assert lines == expected_lines
+
+
+def test_log_strip_color_bad_env_var(mock_clean_env, monkeypatch):
+    launch.logging.reset()
+    monkeypatch.setenv('OVERRIDE_LAUNCH_LOG_STRIP_COLOR', 'yes')
+    with pytest.raises(ValueError, match='OVERRIDE_LAUNCH_LOG_STRIP_COLOR'):
+        launch.logging.launch_config.set_log_format('default')
 
 
 def test_log_handler_factory(log_dir):
