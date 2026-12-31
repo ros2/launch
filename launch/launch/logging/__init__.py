@@ -20,10 +20,11 @@ import locale
 import logging
 import logging.handlers
 import os
+import re
 import socket
 import sys
 from typing import (Any, Dict, List, Literal, Optional, Protocol, Set, Tuple,
-                    Union)
+                    Type, Union)
 
 from typing_extensions import TypeAlias
 
@@ -48,8 +49,18 @@ LogStyle: TypeAlias = Literal['%', '{', '$']
 # Formats behind the 'default' and 'default_with_timestamp' format aliases.
 _DEFAULT_FORMAT = '[{levelname}] [{name}]: {message}'
 _DEFAULT_FORMAT_WITH_TIMESTAMP = '{created:.7f} ' + _DEFAULT_FORMAT
-# Formatter for process output, which is logged as is.
+# Formatter for process output on the screen, which is logged as is.
 _MESSAGE_ONLY_FORMATTER = logging.Formatter('{message}', style='{')
+# Color and text style escape sequences, e.g. '\033[0m' or '\033[7;32;41m'.
+# osrf_pycommon.terminal_color only matches sequences with a single code.
+_COLOR_ESCAPE_SEQUENCE_REGEX = re.compile(r'\033\[[0-9;:]*m')
+
+
+class _StripColorFormatter(logging.Formatter):
+    """Formatter that removes color escape sequences."""
+
+    def format(self, record: logging.LogRecord) -> str:  # noqa: A003
+        return _COLOR_ESCAPE_SEQUENCE_REGEX.sub('', super().format(record))
 
 
 def _get_logging_directory() -> str:
@@ -127,6 +138,7 @@ class LaunchConfig:
         self.screen_handler = None
         self.screen_formatter: Optional[logging.Formatter] = None
         self.file_formatter: Optional[logging.Formatter] = None
+        self.file_formatter_class: Type[logging.Formatter] = logging.Formatter
         self._log_handler_factory: Optional[FactoryCallable] = None
         logging.root.setLevel(logging.INFO)
         self.set_screen_format('default')
@@ -292,7 +304,8 @@ class LaunchConfig:
             self.screen_handler.setFormatter(self.screen_formatter)
         return self.screen_handler
 
-    def set_log_format(self, log_format: str, *, log_style: Optional[LogStyle] = None) -> None:
+    def set_log_format(self, log_format: str, *, log_style: Optional[LogStyle] = None,
+                       strip_color: bool = False) -> None:
         """
         Set up launch log file format.
 
@@ -304,7 +317,20 @@ class LaunchConfig:
             'OVERRIDE_LAUNCH_LOG_FORMAT'.
         :param log_style: the log style used if no alias is given for log_format.
             No style can be provided if a format alias is given.
+        :param strip_color: whether to remove color escape sequences from everything
+            logged to files, including the output of processes started afterwards.
+            This can also be overridden by setting the environment variable
+            'OVERRIDE_LAUNCH_LOG_STRIP_COLOR' to '1' or '0'.
         """
+        strip_color_env = os.environ.get('OVERRIDE_LAUNCH_LOG_STRIP_COLOR')
+        if strip_color_env not in [None, '']:
+            if strip_color_env not in ['0', '1']:
+                raise ValueError(
+                    "OVERRIDE_LAUNCH_LOG_STRIP_COLOR must be '0' or '1', "
+                    f"got '{strip_color_env}'"
+                )
+            strip_color = strip_color_env == '1'
+        self.file_formatter_class = _StripColorFormatter if strip_color else logging.Formatter
         # Check if the environment variable is set
         log_format_env = os.environ.get('OVERRIDE_LAUNCH_LOG_FORMAT')
         # If the environment variable is set override the given format
@@ -323,7 +349,7 @@ class LaunchConfig:
                     )
             if log_style is None:
                 log_style = '{'
-            self.file_formatter = logging.Formatter(
+            self.file_formatter = self.file_formatter_class(
                 log_format, style=log_style
             )
             for handler in self.file_handlers.values():
@@ -494,6 +520,7 @@ def get_output_loggers(process_name: str, output_config: Union[str, Dict[str, An
     :returns: a tuple with the stdout and stderr output loggers.
     """
     output_config = _normalize_output_configuration(output_config)
+    own_log_formatter = launch_config.file_formatter_class('{message}', style='{')
     for source in ('stdout', 'stderr'):
         logger = logging.getLogger('{}-{}'.format(process_name, source))
         # If a 'screen' output is configured for this source or for
@@ -512,7 +539,8 @@ def get_output_loggers(process_name: str, output_config: Union[str, Dict[str, An
             # Add launch main log file handler if necessary.
             if launch_log_file_handler not in logger.handlers:
                 launch_log_file_handler.setFormatterFor(
-                    logger, logging.Formatter('{created:.7f} {message}', style='{')
+                    logger,
+                    launch_config.file_formatter_class('{created:.7f} {message}', style='{')
                 )
                 logger.addHandler(launch_log_file_handler)
 
@@ -522,7 +550,7 @@ def get_output_loggers(process_name: str, output_config: Union[str, Dict[str, An
             own_log_file_handler = launch_config.get_log_file_handler(
                 '{}-{}.log'.format(process_name, source)
             )
-            own_log_file_handler.setFormatter(_MESSAGE_ONLY_FORMATTER)
+            own_log_file_handler.setFormatter(own_log_formatter)
             # Add own log file handler if necessary.
             if own_log_file_handler not in logger.handlers:
                 logger.addHandler(own_log_file_handler)
@@ -530,7 +558,7 @@ def get_output_loggers(process_name: str, output_config: Union[str, Dict[str, An
         # this logger should output to a combined log file.
         if 'own_log' in output_config['both']:
             combined_log_file_handler = launch_config.get_log_file_handler(process_name + '.log')
-            combined_log_file_handler.setFormatter(_MESSAGE_ONLY_FORMATTER)
+            combined_log_file_handler.setFormatter(own_log_formatter)
             # Add combined log file handler if necessary.
             if combined_log_file_handler not in logger.handlers:
                 logger.addHandler(combined_log_file_handler)
