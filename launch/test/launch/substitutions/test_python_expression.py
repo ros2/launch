@@ -151,5 +151,5 @@ def test_python_substitution_nested_scopes():
     subst = PythonExpression(['max(map(lambda x: sqrt(x), (1, 4)))'])
     assert subst.perform(lc) == '2.0'
 
-    subst = PythonExpression(["all(os.path.isabs(p) for p in ('/a', '/b'))"], ['os'])
+    subst = PythonExpression(["all(os.path.basename(p) == p for p in ('a', 'b'))"], ['os'])
     assert subst.perform(lc) == 'True'
